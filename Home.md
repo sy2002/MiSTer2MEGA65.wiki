@@ -1,3 +1,11 @@
+Getting started with MiSTer2MEGA65
+==================================
+
+[[1. What is MiSTer2MEGA65]]
+
+[[2. First Steps]]
+
+
 Step-by-step guide to port a MiSTer core
 ========================================
 
