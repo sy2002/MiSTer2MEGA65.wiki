@@ -7,6 +7,8 @@ Getting started with MiSTer2MEGA65
 
 [[2. First Steps]]
 
+[[3. "Hello World" Example]]
+
 
 Step-by-step guide to port a MiSTer core
 ========================================
