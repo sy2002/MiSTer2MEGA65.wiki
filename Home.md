@@ -27,11 +27,17 @@ Reference Guide
 ===============
 
 [[Audio filters]]
+
 [[clk.vhd]]
+
 [[config.vhd]]
+
 [[Devices]]
+
 [[globals.vhd]]
+
 [[Help System]]
+
 [[keyboard.vhd]]
 [[main.vhd]]
 [[mega65.vhd]]
