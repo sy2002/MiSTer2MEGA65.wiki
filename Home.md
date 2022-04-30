@@ -39,9 +39,15 @@ Reference Guide
 [[Help System]]
 
 [[keyboard.vhd]]
+
 [[main.vhd]]
+
 [[mega65.vhd]]
+
 [[On-Screen-Menu]]
+
 [[RAMs and ROMs]]
+
 [[Video filters]]
+
 [[Virtual Drives]]
