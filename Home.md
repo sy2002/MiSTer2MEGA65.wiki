@@ -7,18 +7,35 @@ Getting started with MiSTer2MEGA65
 
 [[2. First Steps]]
 
-[[3. "Hello World" Example]]
+[[3. "Hello World" Tutorial]]
 
 
 Step-by-step guide to port a MiSTer core
 ========================================
 
-[[1. Understand the MiSTer core]]
+[[4. Understand the MiSTer core]]
 
-[[2. Project set-up]]
+[[5. Project set-up]]
 
-[[3. Basic wiring]]
+[[6. Basic wiring]]
 
-[[4. Get the core to synthesize]]
+[[7. Get the core to synthesize]]
 
 @TODO next steps
+
+Reference Guide
+===============
+
+[[Audio filters]]
+[[clk.vhd]]
+[[config.vhd]]
+[[Devices]]
+[[globals.vhd]]
+[[Help System]]
+[[keyboard.vhd]]
+[[main.vhd]]
+[[mega65.vhd]]
+[[On-Screen-Menu]]
+[[RAMs and ROMs]]
+[[Video filters]]
+[[Virtual Drives]]
