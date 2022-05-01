@@ -1,6 +1,6 @@
 [[/assets/m2m.png|MiSTer2MEGA65 Logo]]
 
-xWelcome to the MiSTer2MEGA65 Wiki. You will find everything to get started
+Welcome to the MiSTer2MEGA65 Wiki. You will find everything to get started
 "from zero to hero" here. We encourage you to walk through the multiple
 tutorials in the "Getting Started" section first, before you actually start
 to port your first core.
