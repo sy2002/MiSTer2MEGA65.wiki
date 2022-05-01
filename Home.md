@@ -1,3 +1,5 @@
+[[/assets/m2m.png|MiSTer2MEGA65 Logo]]
+
 MiSTer2MEGA65 will often be abbreviated to M2M throughout this Wiki.
 
 Getting started with MiSTer2MEGA65
