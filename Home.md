@@ -39,6 +39,8 @@ Reference Guide
 
 [[clk.vhd]]
 
+[[Clock Domain Crossing (CDC)]]
+
 [[config.vhd]]
 
 [[Devices]]
@@ -54,6 +56,8 @@ Reference Guide
 [[mega65.vhd]]
 
 [[On-Screen-Menu]]
+
+[[QNICE]]
 
 [[RAMs and ROMs]]
 
