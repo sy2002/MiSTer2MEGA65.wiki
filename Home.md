@@ -51,6 +51,8 @@ Reference Guide
 
 [[keyboard.vhd]]
 
+[[m2m-rom.asm]]
+
 [[main.vhd]]
 
 [[mega65.vhd]]
