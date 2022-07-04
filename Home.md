@@ -45,6 +45,8 @@ Reference Guide
 
 [[Devices]]
 
+[[File- and Directory Browser]]
+
 [[globals.vhd]]
 
 [[Help System]]
