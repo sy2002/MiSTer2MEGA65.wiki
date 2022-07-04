@@ -36,6 +36,6 @@ Here is how the browser works:
 * The file browser only shows files with a valid file extension. By default
   any file extension is valid but using custom code in `m2m-rom.asm` for
   example as shown in the
-  [[Hello World Tutorial|3.-"Hello-World"-Tutorial.md]]
+  [["Hello World" Tutorial|3. "Hello World" Tutorial]]
   you are able to specify search patterns that are a fit for the core that
   you are porting.
