@@ -10,7 +10,9 @@
 
 ... the dynamic nature of the pipeline (we process "anything")
 
-... how we do it (Avalon Scaler, HyperRAM, AV pipelines, QNICE's "graphic adaptor")
+... how we do it (Avalon Scaler/ascal.vhd, HyperRAM, AV pipelines, QNICE's "graphic adaptor")
+
+... that HDMI often looks better than VGA due to the beautiful polyphase filters in ascal.vhd (example C64)
 
 ... why at this moment dynamically configurable output resolutions (like at MiSTer) are a lot of work, but that this is on our roadmap
 
