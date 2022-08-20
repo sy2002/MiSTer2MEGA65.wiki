@@ -67,6 +67,6 @@ Reference Guide
 
 [[Video filters]]
 
-[[Video output]]
+[[Video pipeline & output]]
 
 [[Virtual Drives]]
