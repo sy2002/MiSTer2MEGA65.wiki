@@ -1,3 +1,12 @@
+On video_ce_o and video_ce_ovl_o: You have an important @TODO when porting a core:
+* `video_ce_o`: You need to make sure that `video_ce_o` divides `clk_main_i` such that it
+  transforms `clk_main_i into` the **pixel clock of the core** (means: the core's native
+  output resolution pre scandoubler)
+* `video_ce_ovl_o`: Clock enable for the OSM overlay and for sampling the core's (retro)
+  output in a way that it is displayed correctly on a "modern" analog input device:
+  Make sure that `video_ce_ovl_o` transforms `clk_main_o` into the post scandoubler pixel
+  clock that is **valid for the target resolution specified by VGA_DX/VGA_DY (globals.vhd)**
+
 @TODO @TODO @TODO @TODO @TODO @TODO @TODO @TODO
 
 @TODO @TODO @TODO @TODO @TODO @TODO @TODO @TODO
