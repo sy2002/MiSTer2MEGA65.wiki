@@ -6,6 +6,8 @@ On video_ce_o and video_ce_ovl_o: You have an important @TODO when porting a cor
   output in a way that it is displayed correctly on a "modern" analog input device:
   Make sure that `video_ce_ovl_o` transforms `clk_main_o` into the post scandoubler pixel
   clock that is **valid for the target resolution specified by VGA_DX/VGA_DY (globals.vhd)**
+* `video_retro15kHz_o`: '1', if the output from the core (after scandoubler) in the retro
+  15 kHz analog RGB mode. Hint: Scandoubler off does not automatically mean retro 15 kHz on.
 
 @TODO @TODO @TODO @TODO @TODO @TODO @TODO @TODO
 
