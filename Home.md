@@ -37,6 +37,8 @@ Reference Guide
 
 [[Audio filters]]
 
+[[Caution and loose ends]]
+
 [[clk.vhd]]
 
 [[Clock Domain Crossing (CDC)]]
