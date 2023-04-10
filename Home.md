@@ -47,6 +47,8 @@ Reference Guide
 
 [[Devices]]
 
+[[Fatal Errors]]
+
 [[File- and Directory Browser]]
 
 [[globals.vhd]]
