@@ -17,4 +17,20 @@ STACK_SIZE
 B_STACK_SIZE
 ```
 
+Example log from the "C64 for MEGA65" core version 5:
 
+```
+Maximum available QNICE memory: 31994
+  Used as general heap:         28544
+  Used as menu heap:            1664
+  Used as stack:                1536
+    Used as general stack:      768
+    Used as browser stack:      768
+  Free QNICE memory:            250
+Free space in QNICE ROM:        5631
+OSM heap utilization:
+  MENU_HEAP_SIZE:               1664
+  Free menu heap space:         260
+  OPTM_HEAP_SIZE:               260
+  Free OPTM heap space:         17
+```
