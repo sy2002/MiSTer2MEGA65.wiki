@@ -69,6 +69,8 @@ Reference Guide
 
 [[RAMs and ROMs]]
 
+[[Shell memory layout]]
+
 [[Video filters]]
 
 [[Video pipeline and output]]
