@@ -45,6 +45,8 @@ Reference Guide
 
 [[config.vhd]]
 
+[[Debugging]]
+
 [[Devices]]
 
 [[Fatal Errors]]
