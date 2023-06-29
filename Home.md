@@ -32,6 +32,8 @@ Step-by-step guide to port a MiSTer core
 
 @TODO next steps
 
+[[XYZ. How to release your core to the MEGA65 community]]
+
 Reference Guide
 ===============
 
