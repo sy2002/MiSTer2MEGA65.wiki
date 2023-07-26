@@ -154,7 +154,21 @@ push the tag to GitHub.
 Here is an example how this looks in GitHub's tag browser when you successfully pushed
 your local tag(s) to GitHub:
 
-[[/assets/tags.jpg|GitHub tag browser]]
+<img src="https://raw.githubusercontent.com/wiki/sy2002/MiSTer2MEGA65/assets/tags.jpg" height="600"/>
+
+### Release on GitHub
+
+* Read GitHub's documentation on
+[how to create a release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
+
+* It is a best practice to use the same content that you used in `VERSIONS.md` for the current release
+also for GitHub's release description fields
+
+* **Important:** Since M2M comes with its own tags, ensure that you are not mixing up your own release
+tags with M2M's release tags.
+
+[Here is an example](https://github.com/MJoergen/C64MEGA65/releases/tag/V5)
+of how an M2M based core release should look on GitHub.
 
 ## 3. MEGA65 Community Filehost
 
