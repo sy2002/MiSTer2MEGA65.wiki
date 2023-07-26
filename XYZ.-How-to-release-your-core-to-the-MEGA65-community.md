@@ -30,7 +30,10 @@ An alternate core for the MEGA65 consists at least of a `.cor` binary file. It i
 raw bitstream `.bit` file. Learn more about these two file types
 [[here|2.-First-Steps#step-4---run-the-core]]. Create `.cor` files using the `bit2core` tool:
 
-* Download `bit2core` for your platform: [@TODO-link-from-lydon](@TODO-link-from-lydon)
+* Download `bit2core` for
+[Linux and Windows](https://builder.mega65.org/job/mega65-tools/job/development/)
+and for
+[macOS](https://github.com/MEGA65/mega65-tools/releases/tag/CI-development-latest)
 * Compile `bit2core` by yourself: [mega65-tools repository](https://github.com/MEGA65/mega65-tools/)
 
 The `bit2core` tool outputs help if you start it without any parameters.
