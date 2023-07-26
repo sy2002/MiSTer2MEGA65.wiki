@@ -201,16 +201,33 @@ Here is an example of how a release of your core could look like on the MEGA65 F
 
 ## 4. List of MEGA65 Cores
 
-Add your core to the list of MEGA65 cores at [https://sy2002.github.io/m65cores/](https://sy2002.github.io/m65cores/). This ensures that community members can easily find your project.
+The official list of MEGA65 cores is at [https://sy2002.github.io/m65cores/](https://sy2002.github.io/m65cores/).
+This list is also normally the first search result that Google provides if one googles something like
+"mega65 cores" or "alternate mega65 cores". Contact the maintainer of the list as described under
+"Can I add a core to this list?". This ensures that community members can easily find your project.
+
+[[/assets/alternate-cores-example.jpg|Official list of alternate MEGA65 cores]]
 
 ## 5. Advertising / Communicating the Release to the Community
 
-Spread the word about your release within the community. This can be done through:
-
-- Announcements on relevant forums or discussion boards.
-- Posts on social media platforms.
-- Word-of-mouth among community members.
-
 Remember, communication is key to the success of your release.
 
-By following these steps, you can ensure a successful and high-quality release of your core to the MEGA65 community. Happy coding!
+### MEGA65 Discord Server
+
+If you are not yet a member of the [MEGA65 Discord Server](https://discord.gg/tRuZNyAk)
+then become a member now. The friendly MEGA65 community awaits you there. Go to the channel
+[announcements-only](https://discord.com/channels/719326990221574164/801767398675316756)
+and post an engaging description of your release including an image and a **link to the
+MEGA65 Filehost** in the channel.
+
+Here is an example how this can look like:
+
+[[/assets/discord-release-example.jpg|Discord release example]]
+
+### Other places to advertise your core
+
+* [MEGA65 Forum](https://www.forum64.de/index.php?board/457-mega65/)
+  as part of Forum64.de
+
+* [r/mega65](https://www.reddit.com/r/mega65/)
+  on reddit
