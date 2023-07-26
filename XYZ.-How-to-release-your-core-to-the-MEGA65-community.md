@@ -164,8 +164,9 @@ your local tag(s) to GitHub:
 * It is a best practice to use the same content that you used in `VERSIONS.md` for the current release
 also for GitHub's release description fields
 
-* **Important:** Since M2M comes with its own tags, ensure that you are not mixing up your own release
-tags with M2M's release tags.
+* **Important:** Since M2M comes with its own tags (such as `V1.0.0`), ensure that you are not mixing up
+your own release tags with M2M's release tags. Always choose your own tags in GitHubs "Draft a new
+release" dialog.
 
 [Here is an example](https://github.com/MJoergen/C64MEGA65/releases/tag/V5)
 of how an M2M based core release should look on GitHub.
