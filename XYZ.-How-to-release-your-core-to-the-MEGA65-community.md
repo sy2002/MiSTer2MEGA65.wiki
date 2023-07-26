@@ -133,21 +133,28 @@ are not necessarily aware that there is a user's manual type of a more comprehen
 available on GitHub or that they might need to copy the config file to a certain folder. So make
 sure that the minimum of information to run your core successfully is contained in the `README.md`
 that you are placing into this binary release sub-folder.
-[Here is an example](https://github.com/MJoergen/C64MEGA65/tree/master/bin/Version%205/R3) of
-a binary release folder containing such a `README.md` file. Have a look at the `README.md`
+
+[Here is an example](https://github.com/MJoergen/C64MEGA65/tree/master/bin/Version%205/R3)
+of a binary release folder containing such a `README.md` file. Have a look at the `README.md`
 file and note that it contains links to the more comprehensive user's manual and other
-sources of information.
+sources of information. Also note the naming scheme for the bitstream and core binary that
+contains the core's version as well as the MEGA65 model it runs on.
 
 ### Tag the Git repository
 
-https://git-scm.com/book/en/v2/Git-Basics-Tagging
-As soon as you are done with your release when it comes to all the files that you made the last commit to Git and GitHub
-https://git-scm.com/book/en/v2/Git-Basics-Tagging
+Releases should always happen in the `master` branch of your repository. So make sure that
+everything has been merged to this branch before you proceed.
 
-For the release:
+As soon as you all the files in the Git and GitHub repository and your `master` branch
+are up-to-date and you are ready to release, you should
+[tag](https://git-scm.com/book/en/v2/Git-Basics-Tagging) the last commit of this very
+release using the release naming scheme you chose. Tag your local repository and then
+push the tag to GitHub.
 
-- Create a binary release of your core.
-- Use GitHub's release feature, which allows you to package your software, release it with a version number, and provide release notes.
+Here is an example how this looks in GitHub's tag browser when you successfully pushed
+your local tag(s) to GitHub:
+
+[[/assets/tags.jpg|GitHub tag browser]]
 
 ## 3. MEGA65 Community Filehost
 
