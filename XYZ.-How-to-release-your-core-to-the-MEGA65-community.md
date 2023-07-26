@@ -1,5 +1,3 @@
-# How to Release Your Core to the MEGA65 Community
-
 This guide serves as a checklist to maintain a consistent standard for all releases based on the MiSTer2MEGA65 (M2M) framework.
 Adhering to these guidelines ensures quality in both source code and accompanying files. It also makes sure that the great
 MEGA65 community learns about your core and therefore is able to enjoy it.
