@@ -173,7 +173,31 @@ of how an M2M based core release should look on GitHub.
 
 ## 3. MEGA65 Community Filehost
 
-Upload the binary release of your core to the MEGA65 community filehost at [https://files.mega65.org](https://files.mega65.org). This provides a central location for the community to access all M2M based cores.
+Upload the binary release of your core to the MEGA65 Filehost at [https://files.mega65.org](https://files.mega65.org). This provides a central location for the community to access all M2M based cores.
+
+* You need to have an account on the Filehost.
+
+* ZIP the contents of the
+  [above-mentioned binary release folder](#upload-binaries-to-github).
+  This very ZIP will be the actual release that you share with the MEGA65
+  community via the Filehost.
+
+* On the Filehost: Choose "My File Uploads" in the account menu.
+
+* If this is your first release then choose "Upload new file", otherwise choose the name
+  of your old release as the Filehost supports versioning.
+
+* Fill the form. It is advisable to market the core on the file host. After all, you have invested
+  a lot of time and energy in creating it. So at a minimum: Upload a few screenshots/pictures and
+  maybe even a short video. Add an engaging Description that contains a link to the user's
+  manual on GitHub.
+
+* **Important:** Choose "Alternate Core" as "Type" and since the Filehost versions all files you
+  must select a version after you uploaded your ZIP.
+
+Here is an example of how a release of your core could look like on the MEGA65 Filehost:
+
+[[/assets/mega65-fileshost-example.jpg|C64 core MEGA65 Filehost example]]
 
 ## 4. List of MEGA65 Cores
 
