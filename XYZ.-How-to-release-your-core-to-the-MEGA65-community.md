@@ -26,15 +26,29 @@ the MiSTer core (and don't forget to mention "special" behaviors such as low-act
 
 ## 2. Binaries
 
+### FPGA Binaries
+
 An alternate core for the MEGA65 consists at least of a `.cor` binary file. It is a best practice to also offer a
-raw bitstream `.bit` file. Learn more about these two file types and how to create `.cor` files
-[[here|2.-First-Steps#step-4---run-the-core]].
+raw bitstream `.bit` file. Learn more about these two file types
+[[here|2.-First-Steps#step-4---run-the-core]]. Create `.cor` files using the `bit2core` tool:
+
+* Download `bit2core` for your platform: [@TODO-link-from-lydon](@TODO-link-from-lydon)
+* Compile `bit2core` by yourself: [mega65-tools repository](https://github.com/MEGA65/mega65-tools/)
+
+The `bit2core` tool outputs help if you start it without any parameters.
 
 You need to create release binaries for each MEGA65 model. As of the time of writing this article, there are three
 models out there in the wild: `R2`, `R3` and `R3A`. While `R3` and `R3A` are very similar and are able to use the
 very same release binaries, `R2` is very different. Soon there will be more advanced MEGA65 models.
 
+Currently, MiSTer2MEGA65 only supports `R3` and `R3A`.
 
+### M2M Config File
+
+If your core uses M2M's ability to save the [[On-Screen-Menu's|On-Screen-Menu]] settings persistently, then
+you need to prepare and ship a config file using
+[M2M/tools/make_config.sh](https://github.com/sy2002/MiSTer2MEGA65/blob/master/M2M/tools/make_config.sh)
+and name it as configured in [[globals.vhd]].
 
 ## 3. GitHub Repository
 
@@ -96,14 +110,30 @@ and then it might be the right moment in time to move the constraints and other 
 The official place for all alternate MEGA65 cores that are supposed to be shared the the MEGA65
 community is the
 [MEGA65 Filehost](https://files.mega65.org)
-(see below).
+(see below to learn how to release to the MEGA65 Filehost).
 As an additional backup and also for having a nice release history on GitHub, too, it is a M2M best-practice
-to add a `bin` folder to your repository. Name the subfolders of the `bin` folders according to the naming
+to add a `bin` folder to your repository and store all the files that will become the release ZIP file for
+the MEGA65 Filehost there. Name the subfolders of the `bin` folders according to the naming
 scheme that you decided for your versions. Examples include schemes like `Version 1`, `Version 2`, etc. as
 well as `V2.3`, `V3.0` and others.
 [Here is an example](https://github.com/MJoergen/C64MEGA65/tree/master/bin)
+of one possible naming scheme and the corresponding folder structure.
 
-### Tagging the Git repository
+Add sub-folders to the version folders that are named like the MEGA65 model that the binaries are built for.
+M2M is only supporting the MEGA65 models `R3` and `R3A` and since these two models are binary compatible,
+as of now the only sub-folder that you should have is a folder called `R3`.
+
+This sub-folder should contain at least these files:
+
+* `.bit` generic FPGA bitstream
+* `.cor` MEGA65 core binary
+* If your core uses persistent settings, then you need a config file (see [above](M2M Config File))
+
+[Here is an example](https://github.com/MJoergen/C64MEGA65/tree/master/bin/Version%205/R3).
+
+
+
+### Tag the Git repository
 
 https://git-scm.com/book/en/v2/Git-Basics-Tagging
 As soon as you are done with your release when it comes to all the files that you made the last commit to Git and GitHub
