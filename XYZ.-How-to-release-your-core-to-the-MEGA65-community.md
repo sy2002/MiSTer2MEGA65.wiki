@@ -127,11 +127,16 @@ This sub-folder should contain at least these files:
 
 * `.bit` generic FPGA bitstream
 * `.cor` MEGA65 core binary
-* If your core uses persistent settings, then you need a config file (see [above](M2M Config File))
-
-[Here is an example](https://github.com/MJoergen/C64MEGA65/tree/master/bin/Version%205/R3).
-
-
+* If your core uses persistent settings, then you need a config file ([see above](#m2m-config-file))
+* A brief `README.md` file. Remember that people who download the core from the MEGA65 Filehost
+are not necessarily aware that there is a user's manual type of a more comprehensive `README.md`
+available on GitHub or that they might need to copy the config file to a certain folder. So make
+sure that the minimum of information to run your core successfully is contained in the `README.md`
+that you are placing into this binary release sub-folder.
+[Here is an example](https://github.com/MJoergen/C64MEGA65/tree/master/bin/Version%205/R3) of
+a binary release folder containing such a `README.md` file. Have a look at the `README.md`
+file and note that it contains links to the more comprehensive user's manual and other
+sources of information.
 
 ### Tag the Git repository
 
