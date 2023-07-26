@@ -26,6 +26,14 @@ the MiSTer core (and don't forget to mention "special" behaviors such as low-act
 
 ## 2. Binaries
 
+An alternate core for the MEGA65 consists at least of a `.cor` binary file. It is a best practice to also offer a
+raw bitstream `.bit` file. Learn more about these two file types and how to create `.cor` files
+[[here|2.-First-Steps#step-4---run-the-core]].
+
+You need to create release binaries for each MEGA65 model. As of the time of writing this article, there are three
+models out there in the wild: `R2`, `R3` and `R3A`. While `R3` and `R3A` are very similar and are able to use the
+very same release binaries, `R2` is very different. Soon there will be more advanced MEGA65 models.
+
 
 
 ## 3. GitHub Repository
