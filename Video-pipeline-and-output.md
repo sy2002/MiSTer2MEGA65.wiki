@@ -1,3 +1,12 @@
+We need to describe in detail, what kind of signals the M2M framework expects "to do its magic" (R, G, B, HS, VS, HB, VB). And we need to describe helper components that the M2M framework offers such as the framebuffer component that turns a frame buffer into vga signals and also MiSTer's helper components such as screen rotate and others, so that users of our framework know the toolkits of components that we are using (see also Galaga, ZXUno, etc.)
+
+
+@TODO @TODO @TODO @TODO @TODO @TODO @TODO @TODO
+
+@TODO @TODO @TODO @TODO @TODO @TODO @TODO @TODO
+
+@TODO @TODO @TODO @TODO @TODO @TODO @TODO @TODO
+
 On video_ce_o and video_ce_ovl_o: You have an important @TODO when porting a core:
 * `video_ce_o`: You need to make sure that `video_ce_o` divides `clk_main_i` such that it
   transforms `clk_main_i` into the **pixel clock of the core** (means: the core's native
