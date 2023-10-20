@@ -37,6 +37,8 @@ Step-by-step guide to port a MiSTer core
 Reference Guide
 ===============
 
+[[Architecture]]
+
 [[Audio filters]]
 
 [[Caution and loose ends]]
