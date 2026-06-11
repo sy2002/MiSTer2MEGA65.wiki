@@ -1061,7 +1061,7 @@ Search the emu file for `reconfig_to_pll`, `pll_cfg`, `cfg_write`. Many cores re
 
 Expected outcome: your clock table now has an "M2M realization" column: which MMCM, which output, which clock-enables, and a note "pll_cfg: dropped, fixed PAL clock only".
 
-**S9 - Inventory external memory: SDRAM_* and DDRAM_* usage in emu.**
+**S9 - Inventory external memory: `SDRAM_*` and `DDRAM_*` usage in emu.**
 MiSTer boards have an optional SDRAM module (`SDRAM_*` ports) and the DE10-Nano's DDR3 via the HPS (`DDRAM_*` ports). Grep the emu file for both. Three outcomes per bus: unused/tied off (free lunch - c64.sv:180 ties off DDRAM as quoted in S3), used for the machine's main memory (your biggest porting decision), or used by sys-side helpers only (e.g. `ascal` scaler in DDR - irrelevant, M2M has its own scaler in HyperRAM). For every used bus, find the controller (`sdram.v` or similar in rtl/) and write down: address width, data width, which machine subsystem talks to it, and the access pattern (random single-beat? page bursts? fixed slot schedule?). The access pattern decides whether MEGA65 HyperRAM (5-cycle read latency at 100 MHz, ~9 cycles after CDC) can substitute, or whether the memory must live in BRAM.
 
 **S10 - Crawl rtl/ for every internal RAM and ROM.**
@@ -1080,7 +1080,7 @@ Sum everything from S9+S10 that the machine needs at full speed. The MEGA65 (R3 
 
 **RULE:** "If the sum of 'fast' RAM and 'fast' ROM that the MiSTer core you want to port needs is below 1.4 MB, then it is straightforward to port" (MiSTer2MEGA65.wiki/4.-Understand-the-MiSTer-core.md:572-574). Above 1.4 MB you need one of: (a) the original machine had slow RAM with wait states that tolerate HyperRAM latency, (b) a fast/slow split between BRAM and HyperRAM, or (c) a smaller machine configuration (same wiki chapter, lines 583-600 - which explicitly names the Amiga: support OCS instead of ECS/AGA so it fits BRAM).
 
-Worked example (Amiga port): A500 OCS = 512 KB Chip RAM + 512 KB Slow RAM + 256 KB Kickstart ROM = 1280 KB for the machine, plus ~200 KB M2M = roughly 90% of total BRAM. That fits - barely - and it is the reason milestone 1 is "A500 OCS only" and not "A1200". Note: the wiki chapter still claims there is no HyperRAM arbiter and that core use is "on your own" (MiSTer2MEGA65.wiki/4.-Understand-the-MiSTer-core.md:556-561) - that is outdated: M2M V2.0.1 ships avm_arbit_general and exposes an hr_core_* Avalon master to your core (see 1.4.3 and S77/S78). Still plan latency-tolerant: the scaler shares the bus, so anything with hard real-time deadlines belongs in BRAM.
+Worked example (Amiga port): A500 OCS = 512 KB Chip RAM + 512 KB Slow RAM + 256 KB Kickstart ROM = 1280 KB for the machine, plus ~200 KB M2M = roughly 90% of total BRAM. That fits - barely - and it is the reason milestone 1 is "A500 OCS only" and not "A1200". Note: the wiki chapter still claims there is no HyperRAM arbiter and that core use is "on your own" (MiSTer2MEGA65.wiki/4.-Understand-the-MiSTer-core.md:556-561) - that is outdated: M2M V2.0.1 ships avm_arbit_general and exposes an `hr_core_*` Avalon master to your core (see 1.4.3 and S77/S78). Still plan latency-tolerant: the scaler shares the bus, so anything with hard real-time deadlines belongs in BRAM.
 
 Expected outcome: a memory map table with a BRAM/HyperRAM/cut decision per memory, plus the grand total vs 1.4 MB.
 
