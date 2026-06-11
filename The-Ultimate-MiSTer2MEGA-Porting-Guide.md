@@ -7,7 +7,7 @@ It is intended to supersede, for porting purposes, the M2M wiki chapters
 (see the wiki chapter "XYZ. How to release your core") or M2M framework
 development itself.
 
-How to read this document:
+### How to read this document:
 
 - Part I    builds the mental model: what MiSTer provides, what M2M
             provides, and what replaces what. Read it once, completely.
@@ -23,7 +23,7 @@ How to read this document:
 - Part IV   is the debugging playbook and the appendices (port tables,
             repository map, glossary).
 
-Conventions:
+### Conventions:
 
 * "**RULE:**" marks hard requirements
 
