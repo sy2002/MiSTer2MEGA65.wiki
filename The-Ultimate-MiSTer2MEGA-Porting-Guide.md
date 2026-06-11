@@ -1,5 +1,3 @@
-# The Ultimate MiSTer2MEGA Porting Guide
-
 This guide covers PORTING a core that uses the MiSTer framework (sys/ +
 emu module + HPS services) to the MEGA65 using the MiSTer2MEGA65 framework.
 
