@@ -1,13 +1,8 @@
-# How to port a MiSTer core to the MEGA65
-## The complete MiSTer-to-MEGA65 (M2M) porting guide
-
-Version 1.0, June 2026. Written during and validated by the Amiga 500 (AExp)
-port; examples reference the C64MEGA65 production port and the M2M framework
-V2.0.1. Audience: human FPGA developers and AI assistants performing a port
-in a clean session.
+# The Ultimate MiSTer2MEGA Porting Guide
 
 This guide covers PORTING a core that uses the MiSTer framework (sys/ +
 emu module + HPS services) to the MEGA65 using the MiSTer2MEGA65 framework.
+
 It is intended to supersede, for porting purposes, the M2M wiki chapters
 "2. First Steps", "4. Understand the MiSTer core", "6. Basic wiring" and
 "7. Get the core to synthesize". It does NOT cover the release process
@@ -18,12 +13,15 @@ How to read this document:
 
 - Part I    builds the mental model: what MiSTer provides, what M2M
             provides, and what replaces what. Read it once, completely.
+
 - Part II   is the walkthrough: numbered steps S1..S130 in thirteen phases (0-12),
             from studying the MiSTer core to a released bitstream. Work
             through it in order.
+
 - Part III  is the reference catalog of Quartus-to-Vivado and MiSTer-to-M2M
             patterns (sections A..J). Part II references it; you will grep
             it whenever Vivado errors at you.
+
 - Part IV   is the debugging playbook and the appendices (port tables,
             repository map, glossary).
 
