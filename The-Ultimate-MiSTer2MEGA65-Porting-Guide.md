@@ -1,5 +1,5 @@
-This guide covers PORTING a core that uses the MiSTer framework (sys/ +
-emu module + HPS services) to the MEGA65 using the MiSTer2MEGA65 framework.
+This guide covers PORTING a core that uses the **MiSTer framework**
+to the MEGA65 using the **MiSTer2MEGA65 framework**.
 
 It is intended to supersede, for porting purposes, the M2M wiki chapters
 "2. First Steps", "4. Understand the MiSTer core", "6. Basic wiring" and
