@@ -33,7 +33,7 @@ Conventions:
 
 *  "**Why:**" explains rationale.
 
-* File references are repo-relative; "C64MEGA65" means the reference port at github.com/MJoergen/C64MEGA65, "the Amiga port" means the `AExp` repo this guide was written in. Important: AExp is an experiment done by sy2002 that currently is not publicly available to the MEGA65 community. Verify line numbers against the repos when in doubt - code moves.
+* File references are repo-relative; "C64MEGA65" means the reference port at github.com/MJoergen/C64MEGA65, "the Amiga port" means the `AExp` repo this guide was written in. Important: `AExp` is an experiment done by sy2002 that currently is not publicly available to the MEGA65 community. Verify line numbers against the repos when in doubt - code moves.
 
 ---
 
