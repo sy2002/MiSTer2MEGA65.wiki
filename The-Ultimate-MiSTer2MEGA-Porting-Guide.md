@@ -25,12 +25,15 @@ How to read this document:
 - Part IV   is the debugging playbook and the appendices (port tables,
             repository map, glossary).
 
-Conventions: "**RULE:**" marks hard requirements, "**TRAP:**" marks mistakes
-that cost real debugging time (every one of them happened), "**Why:**"
-explains rationale. File references are repo-relative; "C64MEGA65" means
-the reference port at github.com/MJoergen/C64MEGA65, "the Amiga port" means
-the AExp repo this guide was written in. Verify line numbers against the
-repos when in doubt - code moves.
+Conventions:
+
+* "**RULE:**" marks hard requirements
+
+* "**TRAP:**" marks mistakes that cost real debugging time (every one of them happened)
+
+*  "**Why:**" explains rationale.
+
+* File references are repo-relative; "C64MEGA65" means the reference port at github.com/MJoergen/C64MEGA65, "the Amiga port" means the `AExp` repo this guide was written in. Important: AExp is an experiment done by sy2002 that currently is not publicly available to the MEGA65 community. Verify line numbers against the repos when in doubt - code moves.
 
 ---
 
