@@ -33,9 +33,9 @@ have the **same number of lines/entries**, and that number is `OPTM_SIZE`.
         OPTM_ITEMS (text)              OPTM_GROUPS (meaning)
   line 0 " C64 for MEGA65\n"     <->   OPTM_G_HEADLINE
   line 1 "\n"                    <->   OPTM_G_LINE
-  line 2 " 8:%s\n"              <->   OPTM_G_MOUNT_8 + OPTM_G_MOUNT_DRV + OPTM_G_START
-  line 3 " PRG:%s\n"            <->   OPTM_G_LOAD_PRG + OPTM_G_LOAD_ROM
-  ...                                 ...
+  line 2 " 8:%s\n"               <->   OPTM_G_MOUNT_8 + OPTM_G_MOUNT_DRV + OPTM_G_START
+  line 3 " PRG:%s\n"             <->   OPTM_G_LOAD_PRG + OPTM_G_LOAD_ROM
+  ...                                  ...
 ```
 
 (Don’t worry about the exact constant names yet — every one is explained in the
@@ -50,12 +50,12 @@ numbers you can put into `OPTM_GROUPS`*, and a few supporting constants.
 ```
   config.vhd  (you edit this)         QNICE "Shell" firmware        your core, e.g. mega65.vhd
   ┌───────────────────────────┐       ┌──────────────────────┐      ┌─────────────────────────┐
-  │ OPTM_ITEMS  (the text)    │ reads │ draws the menu,       │write │ 256-bit "osm_control"   │
-  │ OPTM_GROUPS (the meaning) │──────►│ moves the cursor,     │─────►│ vector: bit i = line i  │
-  │ OPTM_SIZE, OPTM_DX/DY, …  │       │ remembers selections, │      │ is currently selected.  │
-  │ (no firmware code at all) │       │ saves them to SD card │      │ Your logic reads it via │
+  │ OPTM_ITEMS  (the text)    │ reads │ draws the menu,      │write │ 256-bit "osm_control"   │
+  │ OPTM_GROUPS (the meaning) │──────►│ moves the cursor,    │─────►│ vector: bit i = line i  │
+  │ OPTM_SIZE, OPTM_DX/DY, …  │       │ remembers selections,│      │ is currently selected.  │
+  │ (no firmware code at all) │       │ saves them to SD card│      │ Your logic reads it via │
   └───────────────────────────┘       └──────────────────────┘      │ the C_MENU_* constants. │
-                                                                     └─────────────────────────┘
+                                                                    └─────────────────────────┘
 ```
 
 You only ever edit `config.vhd`. The firmware is generic and shipped with M2M;
