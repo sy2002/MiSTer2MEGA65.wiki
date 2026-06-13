@@ -31,10 +31,10 @@ interface:
 ```
    QNICE Shell firmware          qnice_wrapper.vhd             CORE/vhdl/config.vhd
   ┌────────────────────┐       ┌────────────────────┐        ┌─────────────────────┐
-  │ select device      │       │ exposes framework   │        │ address decoder      │
-  │ M2M$CONFIG         │──────►│ device 0x0002       │───────►│ returns constants    │
-  │ select a 4 KB      │       │ (C_DEV_OSM_CONFIG)  │        │ as 16-bit words      │
-  │ config "window"   │       └────────────────────┘        └─────────────────────┘
+  │ select device      │       │ exposes framework  │        │ address decoder     │
+  │ M2M$CONFIG         │──────►│ device 0x0002      │───────►│ returns constants   │
+  │ select a 4 KB      │       │ (C_DEV_OSM_CONFIG) │        │ as 16-bit words     │
+  │ config "window"    │       └────────────────────┘        └─────────────────────┘
   │ read from 0x7000   │
   └────────────────────┘
 ```
