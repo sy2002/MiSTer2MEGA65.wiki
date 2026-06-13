@@ -18,6 +18,18 @@ Getting started with MiSTer2MEGA65
 
 [[3. "Hello World" Tutorial]]
 
+The Ultimate MiSTer2MEGA65 Porting Guide
+========================================
+
+After you ran through the three steps above, go on and use the
+[[The Ultimate MiSTer2MEGA65 Porting Guide]].
+
+The old Wiki articles and stubs are kept for reference, but the
+Ultimate MiSTer2MEGA65 Porting Guide covers it all. For additional
+deep dives, here are recommended companion articles:
+
+* Learn all about how to build the [[On‐Screen‐Menu (OSM)]]
+
 
 Step-by-step guide to port a MiSTer core
 ========================================
