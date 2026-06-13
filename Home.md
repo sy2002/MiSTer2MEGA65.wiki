@@ -28,8 +28,11 @@ The old Wiki articles and stubs are kept for reference, but the
 Ultimate MiSTer2MEGA65 Porting Guide covers it all. For additional
 deep dives, here are recommended companion articles:
 
-* Learn all about how to build the [[On‐Screen‐Menu (OSM)]]
+## config.vhd
 
+* Learn all about how to build the [[On‐Screen‐Menu (OSM)]]
+* Support your users with [[Welcome and Help Screens]]
+* Fine-tune your core's behavior using [[config.vhd Switches and Settings]]
 
 Step-by-step guide to port a MiSTer core
 ========================================
