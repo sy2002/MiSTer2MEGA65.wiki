@@ -24,9 +24,10 @@ The Ultimate MiSTer2MEGA65 Porting Guide
 After you ran through the three steps above, go on and use the
 [[The Ultimate MiSTer2MEGA65 Porting Guide]].
 
-The old Wiki articles and stubs are kept for reference, but the
-Ultimate MiSTer2MEGA65 Porting Guide covers it all. For additional
-deep dives, here are recommended companion articles:
+The old Wiki articles and stubs are kept for reference, but
+[[The Ultimate MiSTer2MEGA65 Porting Guide]]  covers it all.
+
+For additional deep dives, here are recommended companion articles:
 
 ## config.vhd
 
