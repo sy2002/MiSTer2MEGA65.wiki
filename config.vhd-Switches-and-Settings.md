@@ -79,11 +79,11 @@ The rows marked "covered elsewhere" are intentionally only mentioned here.
 
 | Section in `config.vhd` | You edit? | Main constants | Covered here? |
 | ----------------------- | --------- | -------------- | ------------- |
-| Welcome & Help screens  | yes       | `CORE_VERSION`, `WHS_*`, `WHS_DATA`, `WHS` | only `CORE_VERSION`; screen authoring is in the Welcome & Help guide |
+| Welcome & Help screens  | yes       | `CORE_VERSION`, `WHS_*`, `WHS_DATA`, `WHS` | only `CORE_VERSION`; screen authoring is in [[Welcome and Help Screens]] |
 | File browser / config file | yes    | `DIR_START`, `CFG_FILE` | yes |
-| General configuration   | yes       | `RESET_COUNTER`, `OPTM_PAUSE`, welcome/input/ascal/vdrive/save flags | yes, except the full Welcome-screen behavior |
+| General configuration   | yes       | `RESET_COUNTER`, `OPTM_PAUSE`, welcome/input/ascal/vdrive/save flags | yes, except the full Welcome-screen behavior in [[Welcome and Help Screens]] |
 | Core name               | yes       | `CORENAME` | yes |
-| OSM menu                | yes       | `OPTM_ITEMS`, `OPTM_GROUPS`, `OPTM_SIZE`, `OPTM_DX`, `OPTM_DY`, `OPTM_S_*` | mostly covered by the OSM guide; persistence details are here |
+| OSM menu                | yes       | `OPTM_ITEMS`, `OPTM_GROUPS`, `OPTM_SIZE`, `OPTM_DX`, `OPTM_DY`, `OPTM_S_*` | mostly covered by [[On-Screen Menu (OSM)|On‐Screen‐Menu-(OSM)]]; persistence details are here |
 | Address decoder         | no        | `addr_decode`, selectors, `getGenConf` | reference only |
 
 The C64 reference is useful because it exercises almost all of the framework:
