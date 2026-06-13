@@ -33,8 +33,7 @@ The old Wiki articles and stubs are kept for reference, but
 * Support your users with [[Welcome and Help Screens]]
 * Fine-tune your core's behavior using [[config.vhd Switches and Settings]]
 
-Step-by-step guide to port a MiSTer core
-========================================
+## Deprecated
 
 [[4. Understand the MiSTer core]]
 
