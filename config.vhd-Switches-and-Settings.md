@@ -508,8 +508,8 @@ There are three modes.
 | `ASCAL_USAGE` | Name in firmware | Meaning |
 | ------------- | ---------------- | ------- |
 | `0` | `M2M$CFG_AUSE_CFG` | fixed: Shell writes `ASCAL_MODE` from `config.vhd` into `M2M$ASCAL_MODE` at startup |
-| `1` | `M2M$CFG_AUSE_CUSTOM` | custom: generic Shell does nothing; your core-specific QNICE assembly may write `M2M$ASCAL_MODE` |
-| `2` | `M2M$CFG_AUSE_AUTO` | auto: QNICE sets CSR bit 11, making `ascal_mode_o` follow the VHDL input `ascal_mode_i` |
+| `1` | `M2M$CFG_AUSE_CUSTOM` | custom: generic Shell does nothing; your core-specific QNICE assembly may write `M2M$ASCAL_MODE`; the C64 core offers various HDMI filters by implementing custom code in `m2m-rom.asm` |
+| `2` | `M2M$CFG_AUSE_AUTO` | auto: QNICE sets CSR bit 11, making sure that `ascal_mode_o` that you configure in `mega65.vhd` defines ASCAL_MODE
 
 ### Mode 0: fixed by `config.vhd`
 
