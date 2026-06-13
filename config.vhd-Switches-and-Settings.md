@@ -556,12 +556,22 @@ VHDL input instead.
 
 ### Mode 2: core VHDL owns Ascal
 
-Use this when your core's VHDL should drive the scaler mode directly. In this
-mode the Shell sets CSR bit 11, and `M2M/vhdl/QNICE/qnice.vhd` continuously
-drives `ascal_mode_o` from the `ascal_mode_i` port instead of from the writable
+Use this when the scaler mode should be a live VHDL signal from your core. In
+this mode the Shell sets CSR bit 11, and `M2M/vhdl/QNICE/qnice.vhd` takes the
+5-bit Ascal mode from the VHDL input path instead of from the writable
 `M2M$ASCAL_MODE` register.
 
-The framework port is split at the `framework.vhd` boundary:
+As an M2M core author, you configure this in your core top,
+`CORE/vhdl/mega65.vhd`, by driving the `MEGA65_Core` output ports:
+
+```vhdl
+qnice_ascal_mode_o      <= "...";
+qnice_ascal_polyphase_o <= '0' or '1';
+qnice_ascal_triplebuf_o <= '0' or '1';
+```
+
+Those three core outputs cross into the framework as inputs at the
+`framework.vhd` boundary:
 
 ```vhdl
 qnice_ascal_mode_i      : std_logic_vector(1 downto 0);
@@ -569,11 +579,15 @@ qnice_ascal_polyphase_i : std_logic;
 qnice_ascal_triplebuf_i : std_logic;
 ```
 
-`qnice_wrapper.vhd` packs these into the 5-bit mode word:
+`qnice_wrapper.vhd` then packs them into the 5-bit mode word that QNICE uses:
 
 ```
 "0" & triplebuf & polyphase & mode(1 downto 0)
 ```
+
+So for mode 2, edit your core-side `mega65.vhd`. Do not edit
+`framework.vhd` just to choose a scaler mode; the framework only transports and
+packs the signals your core provides.
 
 ### Practical rule
 
