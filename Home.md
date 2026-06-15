@@ -21,11 +21,14 @@ Getting started with MiSTer2MEGA65
 The Ultimate MiSTer2MEGA65 Porting Guide
 ========================================
 
-After you ran through the three steps above, go on and use the
-[[The Ultimate MiSTer2MEGA65 Porting Guide]].
+After you've run through the three steps above, continue with
+[[The Ultimate MiSTer2MEGA65 Porting Guide]]. It's your main
+companion from here on and covers the whole porting process.
 
-The old Wiki articles and stubs are kept for reference, but
-[[The Ultimate MiSTer2MEGA65 Porting Guide]]  covers it all. For additional deep dives, here are recommended companion articles:
+Because the guide is so broad, it can't dive deep into every
+mechanism. That's where the following articles come in: each
+one goes further on a specific topic, so we recommend reading
+them alongside the guide.
 
 ## config.vhd
 
@@ -34,6 +37,8 @@ The old Wiki articles and stubs are kept for reference, but
 * Fine-tune your core's behavior using [[config.vhd Switches and Settings]]
 
 ## Deprecated
+
+These older articles are kept for reference, but the porting guide supersedes them.
 
 [[4. Understand the MiSTer core]]
 
@@ -47,8 +52,7 @@ The old Wiki articles and stubs are kept for reference, but
 
 [[XYZ. How to release your core to the MEGA65 community]]
 
-Reference Guide
-===============
+### Deprecated Reference Guide
 
 [[Architecture]]
 
