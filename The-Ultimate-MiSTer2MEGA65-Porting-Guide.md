@@ -104,7 +104,7 @@ or watch videos of it. You need to know how the core mounts disks, loads ROMs, a
 what options its menu offers, because all of that is encoded in `CONF_STR` (see
 1.1.3) and all of it translates into work items for your port.
 
-### 1.1.1 The three layers: rtl/, sys/, and the root <Core>.sv
+### 1.1.1 The three layers: rtl/, sys/, and the root `<Core>.sv`
 
 * **`rtl/` - the actual machine.** This folder contains the hardware description of
   the retro computer or arcade board itself: CPU, video chip, sound chip, glue
@@ -807,7 +807,7 @@ conversion recipe is in Part II):
   V2.0.1 port uses it for core clocks.
 * Every clock you generate must be declared to Vivado in `CORE.xdc` (see 1.3.8).
 
-### 1.3.8 sys.sdc / <core>.sdc -> M2M XDCs + CORE.xdc
+### 1.3.8 sys.sdc / `<core>.sdc` -> M2M XDCs + CORE.xdc
 
 MiSTer carries Quartus timing constraints (`sys/sys_top.sdc`, plus a core-specific
 `.sdc` like `Minimig.sdc`). On the M2M side the framework ships board XDCs
@@ -1220,7 +1220,7 @@ Commit the verified-working template state (including the four untouched `.xpr` 
 
 Phase 2 establishes the second repository of the port: your fork of the MiSTer core, wired into the M2M project as a submodule. The governing philosophy, straight from the M2M wiki and proven by both reference ports: avoid touching the original, document every touch you cannot avoid, and delete nothing - selection happens in the Vivado project file list, not in the file system.
 
-**S31 - Fork <Core>_MiSTer to your own <Core>_MiSTerMEGA65.**
+**S31 - Fork `<Core>_MiSTer` to your own `<Core>_MiSTerMEGA65`.**
 On GitHub, fork the upstream core repo (e.g. `MiSTer-devel/C64_MiSTer`) into your account and rename the fork `<Core>_MiSTerMEGA65` (the C64 port's fork is `MJoergen/C64_MiSTerMEGA65`, see C64MEGA65 .gitmodules). This time it IS a fork, not a template: you want to pull upstream fixes for the lifetime of the port, and you want GitHub to show the fork relationship so users can find the original. The rename signals unmistakably that this tree contains MEGA65-specific changes and must never be confused with upstream.
 
 **S32 - Branch model: master mirrors upstream, develop carries ALL your changes.**
@@ -1285,7 +1285,7 @@ Expected outcome of S37+S38: a written IN/OUT table in your port docs, one row p
 A handful of MiSTer `sys/` components are genuinely needed inside the core-facing video/audio path, and M2M V2.0.1 already contains ported, Vivado-clean versions of them under `M2M/vhdl/controllers/MiSTer/`: `scandoubler.v`, `video_mixer.sv`, `hq2x.sv`, `gamma_corr.sv`, `csync.sv`, `video_freezer.sv`, `video_sync.vhd` (CAUTION: for the C64, the submodule's rtl/video_sync.vhd must be used instead - the M2M copy is stale, see S65) and the audio IIR filter `iir_filter.v` (Amiga port tree, M2M/vhdl/controllers/MiSTer/; MiSTer's `audio_out.v` lives next door in `M2M/vhdl/av_pipeline/`). **RULE:** when your emu file instantiates `video_mixer`, `video_freak`, the scandoubler or audio filters, do NOT copy those from your fork's `sys/` into the build - wire up the M2M copies (Part III shows where they are instantiated). The M2M copies carry framework-specific fixes; a second, subtly different copy from your fork's `sys/` produces name collisions or, worse, silently shadows the fixed version. (`video_freak`'s cropping/scaling function is handled by M2M's own crop/scaler infrastructure rather than a 1:1 port - treat any `video_freak` instantiation in emu as OUT, covered in Part III's video chapter.)
 
 **S40 - Commit the curated baseline and snapshot the upstream state.**
-Finish Phase 2 with: (1) in the fork, a `develop` branch whose only delta against `master` is, so far, nothing or documentation - record the upstream SHA you forked from in the fork's README or your exceptions.md ("based on C64_MiSTer commit <sha>" - the C64 fork's merge commits like 4a54016 show this SHA-explicit practice); (2) in the port repo, the submodule added and pinned and the IN/OUT table committed to `doc/` (the IN-list files enter the four projects in Phase 8, S96). The project will NOT synthesize yet - the files are Quartus-flavored and nothing instantiates them. That is expected: making them compile is Phase 3 (basic wiring, Part II continues in chapter 2.3) and Phase 4/5 (Vivado-porting the RTL, Part III). What you have is the foundation every later step builds on: a reproducible, documented, upstream-traceable source base.
+Finish Phase 2 with: (1) in the fork, a `develop` branch whose only delta against `master` is, so far, nothing or documentation - record the upstream SHA you forked from in the fork's README or your exceptions.md ("based on C64_MiSTer commit `<sha>`" - the C64 fork's merge commits like 4a54016 show this SHA-explicit practice); (2) in the port repo, the submodule added and pinned and the IN/OUT table committed to `doc/` (the IN-list files enter the four projects in Phase 8, S96). The project will NOT synthesize yet - the files are Quartus-flavored and nothing instantiates them. That is expected: making them compile is Phase 3 (basic wiring, Part II continues in chapter 2.3) and Phase 4/5 (Vivado-porting the RTL, Part III). What you have is the foundation every later step builds on: a reproducible, documented, upstream-traceable source base.
 
 ---
 
@@ -1304,11 +1304,12 @@ grep -rn -E 'ram_init_file|\.mif|ramstyle|altera message' <kept files>
 
 Every hit is real work, not a mechanical edit: `altsyncram`/`altdpram` instantiations and `ram_init_file` attributes become instantiations of M2M's `dualport_2clk_ram` or a Vivado-inferrable behavioral template (apply the fixes of Part III, section A), and every `.mif` initialization file must be converted to plain hex and re-pathed (Part III, section G). Also grep for mixed-width or byte-enabled dual-port memories (one port 8 bit, the other 16/32 bit, or `wren` per byte lane) - Quartus infers them, Vivado frequently cannot; the C64 port hit this with `iecdrv_bitmem` ("Vivado was not able to synthesize iecdrv_bitmem", header of C64MEGA65 CORE/C64_MiSTerMEGA65/rtl/iec_drive/iecdrv_misc.sv) and the fix is lane-splitting (Part III, section A; also section 2.6 below for the strategy when QNICE needs access). Record each hit and its planned replacement in a worklist file before editing anything - memory work interacts with Phase 6 decisions (where does this RAM live, does QNICE need a port), so do not blind-fix.
 
-**S42 - Grep for the Verilog constructs Vivado rejects.** Three patterns cover the vast majority of MiSTer-style Verilog that Quartus accepts and Vivado does not:
+**S42 - Grep for the Verilog constructs Vivado rejects or mis-binds.** Four patterns cover the vast majority of MiSTer-style Verilog that Quartus accepts and Vivado rejects or, worse, accepts but synthesizes with the wrong binding:
 
 1. *Unnamed `always` blocks containing local declarations* (`Synth 8-1873`). MiSTer code constantly declares `reg old_x;` inside `always` blocks; Vivado requires the block to be named (`always @(posedge clk) begin : label0`). Grep candidate: every `always` block, then eyeball for a `reg`/`integer` declaration on the lines after `begin`. The C64 fix style is visible at C64MEGA65 CORE/C64_MiSTerMEGA65/rtl/mos6526.v:154 (`always @(posedge clk) begin : label0`); the Amiga sweep named 18 such blocks across minimig.v, denise_bitplanes.v, userio.v, ide.v and others (Amiga port, .research/phase-a/sweep-minimig.md, section A).
 2. *Procedural assignment to nets* (`Synth 8-2576`). Anything written inside `always`/`always_comb` must be declared `reg` (or `output reg`), not `wire`/plain `output`. Grep each module's output list against its `always` blocks; typical fixes are `output [7:0] x` -> `output reg [7:0] x`.
-3. *Multi-driven registers* - one `reg` written from two or more `always` blocks. Quartus merges the drivers if the bit ranges are disjoint; Vivado errors out. This one greps poorly (you must search for each register name appearing in multiple `@(posedge ...)` blocks), but it is common in old Minimig-lineage code: the Amiga sweep found nine cases including `agnus_beamcounter.v`'s `hpos` (bits [8:1] written in a clocked block, bit [0] in a separate combinational block) and `agnus_blitter.v`'s `bltcon0` (three clocked blocks writing [15:12], [11:8], [7:0]). The fix pattern - split into per-driver registers plus a recombining `assign` - is Part III, section C. **TRAP:** when the drivers are *combinational* and reference each other's bits (the Amiga `agnus_blitter_fill.v` `carry` case, where a for-loop indexes `carry[j-1]`), splitting is not clean; merge the blocks into one `always @(*)` instead.
+3. *Forward references / use-before-declaration of module-scope nets.* This is legal Verilog style and many tools accept it, but do not treat it as harmless under Vivado. The C64 D81 work found two silent Vivado binding failures here: generated WD1772 floppy nets (`fd_any`/`fdn`/`fd_motor`/step) and a generated 1581 custom-ROM `mem_a` net were referenced before their declarations, and Vivado created implicit generate-scope nets instead of binding to the intended module-level signals. The build completed, but the synthesized hardware was wrong (D81 mounts hung or never became ready). Grep/eyeball for module-level declarations that appear below their first use, especially around `generate` blocks, instance port maps, continuous assigns, and shared select/address nets; hoist the declarations above first use. Full pattern: Part III, section C.
+4. *Multi-driven registers* - one `reg` written from two or more `always` blocks. Quartus merges the drivers if the bit ranges are disjoint; Vivado errors out. This one greps poorly (you must search for each register name appearing in multiple `@(posedge ...)` blocks), but it is common in old Minimig-lineage code: the Amiga sweep found nine cases including `agnus_beamcounter.v`'s `hpos` (bits [8:1] written in a clocked block, bit [0] in a separate combinational block) and `agnus_blitter.v`'s `bltcon0` (three clocked blocks writing [15:12], [11:8], [7:0]). The fix pattern - split into per-driver registers plus a recombining `assign` - is Part III, section C. **TRAP:** when the drivers are *combinational* and reference each other's bits (the Amiga `agnus_blitter_fill.v` `carry` case, where a for-loop indexes `carry[j-1]`), splitting is not clean; merge the blocks into one `always @(*)` instead.
 
 **S43 - Grep the VHDL files for Vivado-hostile constructs.** If your core contains VHDL (Gideon-style drive emulation, T65/T80 CPUs, TG68):
 
@@ -1328,11 +1329,11 @@ Every hit is real work, not a mechanical edit: `altsyncram`/`altdpram` instantia
 - **Verilog:** `iverilog -g2012 -t null <kept .v/.sv files>` parses and elaborates without generating anything. Dependencies that iverilog cannot digest get *stub modules*: an empty `module dpram #(parameter ADDRWIDTH=12, DATAWIDTH=16) (input clock, ...); endmodule` standing in for a VHDL memory, and a port-only stub for SV-heavy code iverilog chokes on (fx68k's unpacked structs, in the Amiga case).
 - **VHDL:** `nvc --std=2008 -a` (best diagnostics) and/or `ghdl` as a second opinion, analyzing in dependency order. For `clk.vhd` and anything else referencing Xilinx libraries, compile *stub packages* named `vcomponents` into libraries named `unisim` and `xpm` - declarations of just the components you instantiate (MMCME2_ADV, BUFG, xpm_cdc_*), empty architectures - and point the tool at them (`nvc -L <dir>`). The M2M files you need to analyze first as dependencies: `M2M/QNICE/vhdl/tools.vhd`, `M2M/vhdl/controllers/HDMI/types_pkg.vhd`, `M2M/vhdl/av_pipeline/video_modes_pkg.vhd`, `M2M/vhdl/tdp_ram.vhd`, `M2M/vhdl/2port2clk_ram.vhd`. Note `M2M/vhdl/bram.vhd` is VHDL-93; analyze it with `--std=93`.
 
-**TRAP:** know the false-positive noise of these tools so you do not "fix" legal code. iverilog flags use-before-declaration ordering (a wire used above its declaration) that Vivado accepts, and emits follow-on zero-width-concatenation errors in code Vivado is fine with; nvc/ghdl may complain about constructs Vivado's VHDL front end tolerates. The rule: the local loop is for catching *your* regressions and the S42/S43 categories, not for achieving zero warnings. The full recipe, including stub file contents, is Part III, section J.
+**TRAP:** know the false-positive noise of these tools so you do not "fix" legal code. iverilog flags use-before-declaration ordering (a wire used above its declaration) that Vivado often accepts, and emits follow-on zero-width-concatenation errors in code Vivado is fine with; nvc/ghdl may complain about constructs Vivado's VHDL front end tolerates. The rule: the local loop is for catching *your* regressions and the S42/S43 categories, not for achieving zero warnings. However, because Vivado can silently mis-bind some forward references (S42 and 3.C.10), each new use-before-declaration diagnostic must be reviewed once; do not bulk-ignore them. The full recipe, including stub file contents, is Part III, section J.
 
 **S47 - First Vivado contact: the Open Elaboration loop.** Now, and only now, open the project in Vivado and run *Open Elaborated Design* (GUI) or `synth_design -rtl` (Tcl). Elaboration is fast (tens of seconds against minutes for synthesis) and surfaces language-level errors. Caveat: out-of-hierarchy files are only parsed, not elaborated; the full S42/S43 long tail surfaces once main.vhd instantiates the core (Phase 5) - re-run the elaboration loop then, or instantiate the core top from a temporary dummy wrapper to make Phase 3 elaboration meaningful. Work strictly one error at a time: Vivado aborts at the first hard error per file, so the visible error count is meaningless - fix the top one, re-elaborate, repeat. Resist batching speculative fixes; an error message often changes meaning once the error above it is gone. Expect the long tail of S42/S43 patterns you could not grep reliably (multi-driven nets across `generate` blocks, width mismatches at the VHDL/Verilog boundary, the occasional black-boxed module from a typo'd name). When elaboration completes with only warnings, skim the warning list once for `Synth 8-` codes about inferred latches and multi-driven nets - those are functional bugs in waiting, not noise. Synthesis itself (and the timing fight) is Phases 9 and 10; do not chase timing now.
 
-**S48 - Leave provenance at every change site.** Every modified upstream line gets a comment naming the port, the date, and the why - the C64 convention is "Adjusted to MiSTer2MEGA65 by sy2002 in March 2022: <reason>", the Amiga convention "MiSTer2MEGA65 (AExp Amiga 500 port), June 2026: <reason>", with the original code kept commented out where reasonable. **Why:** you will merge upstream MiSTer fixes into `develop` for years (the C64 port still does); provenance comments turn every merge conflict from archaeology into a mechanical re-application. After the sweep, run mechanical sanity checks over the edited files - balanced `begin`/`end`, `case`/`endcase`, `module`/`endmodule` counts catch the classic slip of deleting an `end` while commenting out a block. Commit the sweep in small, single-purpose commits ("named always blocks", "split multi-driven registers in agnus_blitter.v") - the C64 history's archaeological readability is what made its porting playbook extractable, and yours will serve the next port.
+**S48 - Leave provenance at every change site.** Every modified upstream line gets a comment naming the port, the date, and the why - the C64 convention is "Adjusted to MiSTer2MEGA65 by sy2002 in March 2022: `<reason>`", the Amiga convention "MiSTer2MEGA65 (AExp Amiga 500 port), June 2026: `<reason>`", with the original code kept commented out where reasonable. **Why:** you will merge upstream MiSTer fixes into `develop` for years (the C64 port still does); provenance comments turn every merge conflict from archaeology into a mechanical re-application. After the sweep, run mechanical sanity checks over the edited files - balanced `begin`/`end`, `case`/`endcase`, `module`/`endmodule` counts catch the classic slip of deleting an `end` while commenting out a block. Commit the sweep in small, single-purpose commits ("named always blocks", "split multi-driven registers in agnus_blitter.v") - the C64 history's archaeological readability is what made its porting playbook extractable, and yours will serve the next port.
 
 ## 2.4 Phase 4 - Clocks: clk.vhd
 
@@ -1501,7 +1502,7 @@ On MiSTer, the ARM-side Linux (HPS) provides the OSD menu, ROM/file loading, dis
 
 There is no parser protecting you: a missed `\n`, a group count mismatch, or a non-monotonic ID produces garbled menus or Shell crashes at runtime, not synthesis errors. Change the menu in small steps and retest.
 
-**S80 - The OPTM_G_* attribute flags and menu geometry.** The flag constants are framework ABI - "DO NOT TOUCH" (C64MEGA65 CORE/vhdl/config.vhd:339-357): `OPTM_G_TEXT` 16#00000# (unselectable text), `OPTM_G_CLOSE` 16#000FF# (the "Close Menu" line), `OPTM_G_STDSEL` 16#00100# (selected by default - the factory default for SAVE_SETTINGS), `OPTM_G_LINE` 16#00200# (separator), `OPTM_G_START` 16#00400# (initial cursor position - use exactly once), `OPTM_G_HEADLINE` 16#01000#, `OPTM_G_SINGLESEL` 16#08000# (on/off toggle), `OPTM_G_MOUNT_DRV` 16#08800# (mount a disk image; the FIRST occurrence in the menu is virtual drive 0, the second drive 1, ...), `OPTM_G_HELP` 16#0A000# (first occurrence shows WHS(1), second WHS(2), ...), `OPTM_G_SUBMENU` 16#0C000# (marks both the entry line in the main menu AND the closing line of the submenu block), `OPTM_G_LOAD_ROM` 16#18000# (first occurrence = manual ROM 0, second = ROM 1, ... - the positional link to `C_CRTROMS_MAN`, S87). Lines of type MOUNT_DRV, LOAD_ROM and the saving indicator contain a `%s` placeholder that the Shell replaces at runtime with `OPTM_S_MOUNT` ("<Mount Drive>"), `OPTM_S_CRTROM` ("<Load>"), `OPTM_S_SAVING` ("<Saving>") or the mounted/loaded filename (config.vhd:367-369 and the ` 8:%s\n` line at config.vhd:395).
+**S80 - The OPTM_G_* attribute flags and menu geometry.** The flag constants are framework ABI - "DO NOT TOUCH" (C64MEGA65 CORE/vhdl/config.vhd:339-357): `OPTM_G_TEXT` 16#00000# (unselectable text), `OPTM_G_CLOSE` 16#000FF# (the "Close Menu" line), `OPTM_G_STDSEL` 16#00100# (selected by default - the factory default for SAVE_SETTINGS), `OPTM_G_LINE` 16#00200# (separator), `OPTM_G_START` 16#00400# (initial cursor position - use exactly once), `OPTM_G_HEADLINE` 16#01000#, `OPTM_G_SINGLESEL` 16#08000# (on/off toggle), `OPTM_G_MOUNT_DRV` 16#08800# (mount a disk image; the FIRST occurrence in the menu is virtual drive 0, the second drive 1, ...), `OPTM_G_HELP` 16#0A000# (first occurrence shows WHS(1), second WHS(2), ...), `OPTM_G_SUBMENU` 16#0C000# (marks both the entry line in the main menu AND the closing line of the submenu block), `OPTM_G_LOAD_ROM` 16#18000# (first occurrence = manual ROM 0, second = ROM 1, ... - the positional link to `C_CRTROMS_MAN`, S87). Lines of type MOUNT_DRV, LOAD_ROM and the saving indicator contain a `%s` placeholder that the Shell replaces at runtime with `OPTM_S_MOUNT` (`"<Mount Drive>"`), `OPTM_S_CRTROM` (`"<Load>"`), `OPTM_S_SAVING` (`"<Saving>"`) or the mounted/loaded filename (config.vhd:367-369 and the ` 8:%s\n` line at config.vhd:395).
 
 Geometry: `OPTM_DX`/`OPTM_DY` are the NET menu size in characters; the frame adds two more in each direction. **TRAP** (submenu visibility counting, config.vhd:382): "Without submenus: Use OPTM_SIZE as height, otherwise count how large the actually visible main menu is" - with submenus, OPTM_DY is the number of lines of the MAIN menu view only (submenu lines replace the main menu when open, they do not add height); the C64 has OPTM_SIZE 110 but OPTM_DY 31 (config.vhd:383-384). An OPTM_DY larger than what fits the screen, or wider OPTM_DX than your longest line + 1, gives clipped or glitched rendering.
 
@@ -1784,7 +1785,7 @@ WARNING: [Synth 8-5835] Resources of type BRAM have been overutilized. Used = 76
 **S105 - Triage the warnings: the stop-list and the expected-list.** Process: zero CRITICAL WARNINGs is the bar (the Amiga run 1 had none; any critical warning - black boxes, multi-driven nets, constraint failures, inferred latches on real state - is a stop-and-fix before trusting the bitstream). Plain WARNINGs number in the hundreds (560 in Amiga run 1) and most are upstream code style. Build an expected-warnings list once, verify each entry once, and carry the list forward in your handoff note. The Amiga list (each verified harmless, doc/synthesis-handoff.md (Amiga port)):
 
 - *Undriven nets that are genuinely unconnected upstream or at the top level*: `Synth 8-3848` on `rom_readonly` in minimig.v (inherited tie-off; the Kickstart BRAM is write-protected on the M2M side by construction), on ascal's unused `i_ldrm` inputs and the top level's `kb_tck_o`/JTAG pins (runme.log:1365-1389, all in framework files - present in every M2M port).
-- *Use-before-declaration style* in old Minimig/MiSTer Verilog - legal, parsed fine, noisy.
+- *Use-before-declaration style* in old Minimig/MiSTer Verilog - sometimes legal noise, but never auto-whitelist it. Review every instance once, especially if the reference crosses a `generate` block, appears in an instance port map, or names a shared select/address/control net. C64_MiSTerMEGA65 commits cd2368b and 1377b8d fixed cases where Vivado synthesized implicit nets instead of the intended later-declared module-scope nets, with no hard error.
 - *Shared-variable warnings* on the VHDL TDP templates: `WARNING: [Synth 8-4747] shared variables must be of a protected type` on bram.vhd:249/:440 (runme.log:142-143) and on M2M's `tdp_ram.vhd`/`2port2clk_ram.vhd` - this is the expected price of the S95 "all VHDL as 2008" convention; the hardware is correct.
 - *Unconnected-port warnings* on your wrapper instantiations (`minimig_m65`, `cpu_wrapper`): deliberate `open`/tie-offs from Phase 2's de-featuring.
 - *Pruned logic and unused sequential elements* (`Synth 8-3332`, e.g. paula_uart's rx FSM, runme.log:3050): the synthesizer removing the subsystems you tied off - confirmation, not a problem.
@@ -1913,7 +1914,7 @@ In the Monitor, commands are two letters (group, then command). The ones that ma
 - `M` `D` (MEMORY/DUMP, prompts for start/end address, M2M/QNICE/monitor/qmon.asm:216) and `M` `C` (MEMORY/CHANGE, :199).
 - `C` `R` (CONTROL/RUN, :176) - the Monitor prints the addresses to use to return to the Shell when you enter debug mode.
 
-The killer application is **verifying that your ROMs actually landed in BRAM**. The core's memories are QNICE devices reachable through the MMIO window: `M C` at `0xFFF4` sets the device ID (M2M$RAMROM_DEV, M2M/rom/sysdef.asm:195; Amiga Kickstart = device 0x0100, CORE/vhdl/globals.vhd:92 (Amiga port)), `M C` at `0xFFF5` selects the 4K window (sysdef.asm:210), and `M D` from `0x7000` to `0x7010` shows the first words of the loaded ROM (sysdef.asm:211). If the dump shows your Kickstart's reset vector instead of zeros, the entire Shell-side loading chain is proven and your bug is on the core side of the BRAM - and vice versa. This fifteen-second check replaces hours of speculation about whether "the ROM maybe didn't load".
+The killer application is **verifying that your ROMs actually landed in BRAM**. The core's memories are QNICE devices reachable through the MMIO window: `M C` at `0xFFF4` sets the device ID (M2M\$RAMROM_DEV, M2M/rom/sysdef.asm:195; Amiga Kickstart = device 0x0100, CORE/vhdl/globals.vhd:92 (Amiga port)), `M C` at `0xFFF5` selects the 4K window (sysdef.asm:210), and `M D` from `0x7000` to `0x7010` shows the first words of the loaded ROM (sysdef.asm:211). If the dump shows your Kickstart's reset vector instead of zeros, the entire Shell-side loading chain is proven and your bug is on the core side of the BRAM - and vice versa. This fifteen-second check replaces hours of speculation about whether "the ROM maybe didn't load".
 
 **S122 - ILA, when you need waveforms from real hardware.** Vivado's Internal Logic Analyzer works on the MEGA65 over the same JTAG, with two non-obvious rules from M2M practice (MiSTer2MEGA65 wiki, Debugging.md): **do not use auto-connect** in the Hardware Manager - manually add the server and set the JTAG frequency explicitly (5 MHz is the known-good value); and **keep the JTAG clock below one third of the sampled signal's clock**, or the waveform windows come back empty (the documented M2M case: an 18 MHz core needed JTAG < 6 MHz; a 32 MHz core never showed the problem). Budget for the BRAM cost of capture windows - on a BRAM-saturated design (S107) a wide/deep ILA simply will not fit, which is one more reason to lean on the QNICE console first.
 
@@ -2580,7 +2581,7 @@ Elaborated Design" (or `synth_design -rtl` in a script), fix the first error, re
 The C64 port's commits d4745fd, f2a27da, 7855ad6, ffbef1e ("Fix (minor) errors reported
 by Vivado") are exactly this loop made visible; the Amiga port did the same in one sweep
 (submodule commit cbd0d65, all fixes carried provenance comments). The final subsection
-(3.C.10) lists constructs that look suspicious but need NO action - resist the urge to
+(3.C.11) lists constructs that look suspicious but need NO action - resist the urge to
 churn the diff against upstream.
 
 ### 3.C.1 Declarations in unnamed blocks: [Synth 8-1873]
@@ -2881,7 +2882,64 @@ reg empty8k;                                 ...
 precedes the regs). Note `initial` blocks on registers ARE honored by Vivado synthesis
 (power-up values) - keep them, just order them legally.
 
-### 3.C.10 Non-problems: what NOT to fix
+### 3.C.10 Forward references / use-before-declaration: accepted syntax, possible wrong binding
+
+**Symptom:** no elaboration error, no critical warning, but hardware behaves as if an
+instance input is disconnected or stuck. Local tools may have reported an "unable to bind
+wire/reg/memory" or use-before-declaration diagnostic; Vivado accepts the source and
+synthesizes anyway.
+
+**Cause:** Verilog permits many references before the later module-scope declaration, and
+old MiSTer code uses that style heavily. Vivado normally binds those references correctly,
+but C64_MiSTerMEGA65 hit two cases where it did not:
+
+- commit cd2368bbf623a436a9a069625669d800a0e3cdb0 (`iec_drive: fix Vivado binding of
+  WD1772 generated floppy nets`) moved `fdn`, `fd_any`, `step_in`, `step_out`,
+  `motor_on`, and `fd_motor` above the generated `floppy` instance. Before the move,
+  Vivado treated forward references inside the generated `fdc1772` floppy instance as
+  implicit generate-scope nets, leaving the synthesized `fdd[0]` instance disconnected
+  from the intended module-level select/motor/step signals.
+- commit 1377b8d5160de6ceeb50ede482ebb7cfeae6d5b1 (`Fix 1581 JiffyDOS fallback hang
+  from implicit ROM address net`) moved `mem_a` and similar IEC/SID declarations before
+  first use. The visible bug was a generated 1581 custom-ROM instance using an implicit
+  undriven `mem_a` net when the optional `jd-c1581.bin` ROM was missing and the fallback
+  path was selected.
+
+**Fix:** hoist module-scope declarations above first use whenever the signal crosses a
+`generate` boundary, feeds an instance port, or is a shared select/address/control net.
+This is intentionally a narrower rule than "sort every declaration to the top": trivial
+local forward references in stable upstream code can stay, but anything structural should
+be declaration-before-use for Vivado.
+
+```systemverilog
+// before: generated instance sees a name that is declared later
+generate
+   for(genvar i = 0; i < FD_NUM; i = i + 1) begin : fdd
+      floppy floppy(.motor(fd_motor), .step_in(step_in), ...);
+   end
+endgenerate
+...
+reg step_in, step_out;
+reg motor_on = 1'b0;
+wire fd_motor = EXT_MOTOR ? floppy_motor : motor_on;
+
+// after: declaration is visible before the generated instance is elaborated
+reg step_in, step_out;
+reg motor_on = 1'b0;
+wire fd_motor = EXT_MOTOR ? floppy_motor : motor_on;
+generate
+   for(genvar i = 0; i < FD_NUM; i = i + 1) begin : fdd
+      floppy floppy(.motor(fd_motor), .step_in(step_in), ...);
+   end
+endgenerate
+```
+
+**TRAP:** this is a Vivado-silent failure mode. "Open Elaborated Design" can look sane
+and synthesis can finish; the first visible symptom may be a peripheral that never becomes
+ready on hardware. Treat iverilog use-before-declaration diagnostics as review items, not
+as pure noise.
+
+### 3.C.11 Non-problems: what NOT to fix
 
 Listed explicitly because porters (and AI assistants) waste time and diff-noise on them:
 
@@ -2889,16 +2947,18 @@ Listed explicitly because porters (and AI assistants) waste time and diff-noise 
   rtl/paula_floppy.v:240 (`casex ({cmd_cnt, cmd_fdd, trackrd, trackwr})` with x-digits in
   the items) and rtl/paula_intcontroller.v:152 (`casez (intreqena[14:0])`) synthesize
   fine in plain mode.
-- **Use-before-declaration of module-scope signals is accepted by Vivado.** Pervasive in
-  minimig (minimig.v `ovl`/`rtc_reg`/`_rst`, gayle.v `port_num`, agnus.v `hpos`/`vpos`,
-  ...). iverilog flags it; Vivado does not care. **RULE:** do not reorder declarations
-  just to silence a linter - every needless line moved is upstream-merge pain later.
+- **Trivial local use-before-declaration of module-scope signals is often accepted by
+  Vivado.** Pervasive in minimig (minimig.v `ovl`/`rtc_reg`/`_rst`, gayle.v `port_num`,
+  agnus.v `hpos`/`vpos`, ...). iverilog flags it, and Vivado often binds it correctly.
+  **RULE:** do not reorder declarations merely to silence a linter - every needless line
+  moved is upstream-merge pain later. But apply 3.C.10 to structural references around
+  `generate` blocks and instance connections.
 - **[Synth 8-7137] "Register ... has both Set and Reset with same priority"** is a
   WARNING about possible simulation/hardware mismatch, not an error. The Amiga run-1 log
   has four (cpu_wrapper.v:387/:405, paula_floppy.v:208/:214 - recorded as benign,
   doc/synthesis-handoff.md "Later-milestone cleanups"). Review them once, then leave
   them.
-- **$readmemb/$readmemh ARE supported by Vivado synthesis** for ROM/RAM initialization.
+- **`$readmemb`/`$readmemh` ARE supported by Vivado synthesis** for ROM/RAM initialization.
   The fx68k microcode ROMs load this way (Amiga port rtl/fx68k/fx68k.sv:2480,:2493). The
   only thing that needs fixing is the PATH, which - like 3.A.2's INITFILE - resolves
   relative to the synthesis run directory, not the source file:
@@ -3265,7 +3325,7 @@ set_max_delay -datapath_only 13.400 \
 
 MiSTer cores ship lookup tables and boot ROMs as `$readmem` files or Quartus .mif files; M2M adds the QNICE firmware ROM and optional VHDL-preloaded memories. All of them share one failure mode under Vivado: a path that resolves differently than under Quartus, producing a silently empty memory.
 
-### 3.G.1 $readmem path resolution: the run-directory convention
+### 3.G.1 `$readmem` path resolution: the run-directory convention
 
 **RULE:** in Vivado project mode, a relative path in `$readmemb`/`$readmemh` resolves against the *synthesis run directory*, i.e. `CORE/CORE-RX.runs/synth_1/` - not against the location of the source file (Quartus' behavior) and not against the project root. Two `../` therefore land in `CORE/`, three in the repo root.
 
@@ -3664,7 +3724,7 @@ The payoff goes beyond syntax: nvc *elaborates* all-VHDL subtrees. The Amiga rev
 
 Expected, ignorable diagnostics over a MiSTer-derived code base:
 
-- **iverilog use-before-declaration errors** for module-scope nets referenced above their declaration (e.g. Minimig's `long_frame` in agnus_beamcounter.v, `stealth` in cart.v): legal Verilog, upstream style, Vivado accepts it. Confirm each is byte-identical to upstream rather than a sweep artifact.
+- **iverilog use-before-declaration errors** for module-scope nets referenced above their declaration (e.g. Minimig's `long_frame` in agnus_beamcounter.v, `stealth` in cart.v): legal Verilog and often upstream style, but no longer pure noise after the C64 D81 fixes. Confirm each is byte-identical to upstream rather than a sweep artifact, then apply the 3.C.10 rule: structural references across `generate` blocks, instance port maps, and shared select/address/control nets must be declaration-before-use for Vivado.
 - **iverilog unpacked-struct errors** in fx68k.sv: tool limitation; the file is `SystemVerilog` typed for Vivado and synthesizes fine (stub it, 3.J.2).
 - **Zero-width-concatenation complaints and their follow-on errors** (in the Amiga set iverilog flags concatenation expressions at cpu_wrapper.v:176 and minimig.v:416 that Vivado accepts), with cascading secondary errors in the same file. Evaluate the first message per file only, against upstream.
 - **nvc unbound-component warnings** for every Verilog module and primitive instantiated from VHDL: by construction - those bind only in Vivado's mixed elaboration.
@@ -3678,7 +3738,7 @@ Real findings this recipe produced in practice, each of which would otherwise ha
 |---|---|
 | VHDL syntax/semantics, package/dependency errors, port-map and width mismatches in all-VHDL subtrees (nvc/ghdl) | mixed-language binding (VHDL component <-> Verilog module, case rules, 3.E) |
 | Verilog/SV syntax, named-block/`output reg` violations, V2001-vs-SV policy compliance (iverilog) | .xpr legality incl. SFType tokens (3.H.2) and file-list completeness |
-| structural completeness of rename shims and tie-offs (scripted port diffs) | $readmem path resolution at the run directory (3.G.1) |
+| structural completeness of rename shims and tie-offs (scripted port diffs) | `$readmem` path resolution at the run directory (3.G.1) |
 | obvious latch-shaped processes (nvc warnings) | inference quality: BRAM vs LUTRAM, DSP mapping, retiming (the Amiga's 363.5/365 RAMB36 budget was pure Vivado territory) |
 | | constraints binding, CDC analysis, timing closure (3.F) |
 | | primitive behavior (MMCM lock, XPM internals) |
@@ -4418,7 +4478,7 @@ file.
 | `qnice_retro15kHz_o`, `qnice_csync_o` | out | Analog retro modes: 15 kHz horizontal rate, composite sync on HS pin |
 | `qnice_flip_joyports_o` | out | Swap joystick ports 1/2 (OSM convenience bit) |
 | `qnice_osm_control_i` | in | 256 menu item states, index = line number in config.vhd's `OPTM_ITEMS` |
-| `qnice_gp_reg_i` | in | 256-bit general purpose register written by firmware (M2M$GP regs); free for port-specific QNICE->core signaling |
+| `qnice_gp_reg_i` | in | 256-bit general purpose register written by firmware (M2M\$GP regs); free for port-specific QNICE->core signaling |
 | `qnice_dev_id_i`, `_addr_i(27:0)`, `_data_i`, `_data_o`, `_ce_i`, `_we_i`, `_wait_o` | in/out | THE device-window bus: the Shell reads/writes your core's RAMs/ROMs/buffers by device ID (your `C_DEV_*` constants from globals.vhd). Decode `qnice_dev_id_i`, mux per device; assert `_wait_o` to stall QNICE on slow devices |
 
 **Why** the mode outputs sit in this group: the Shell samples and applies
@@ -4645,7 +4705,7 @@ M2M terms:
   delivered already-synchronized); inside your port you use the M2M
   helpers (cdc_stable/cdc_pulse/cdc_slow, XPM macros) and constrain the
   rest in CORE.xdc.
-- **CSR**: QNICE's control & status register (M2M$CSR) through which the
+- **CSR**: QNICE's control & status register (M2M\$CSR) through which the
   firmware pulses resets, pauses the core, controls keyboard/joystick
   routing etc.
 
