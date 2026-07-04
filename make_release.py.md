@@ -214,6 +214,8 @@ If both are available, `coretool` is used. This matters because `coretool`
 supports the modern metadata flags directly, while `bit2core` uses its older
 tail argument syntax.
 
+Preferably, use `coretool`. [Get it here](https://github.com/MEGA65/mega65-tools/blob/development/README.md).
+
 ---
 
 ## 5. Running the script
