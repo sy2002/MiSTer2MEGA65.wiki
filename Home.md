@@ -36,6 +36,11 @@ them alongside the guide.
 * Support your users with [[Welcome and Help Screens]]
 * Fine-tune your core's behavior using [[config.vhd Switches and Settings]]
 
+## Release packaging
+
+* Package release artifacts with [[make_release.py]]
+* Publish your finished release using [[XYZ. How to release your core to the MEGA65 community]]
+
 ## Deprecated
 
 These older articles are kept for reference, but the porting guide supersedes them.
@@ -49,8 +54,6 @@ These older articles are kept for reference, but the porting guide supersedes th
 [[7. Get the core to synthesize]]
 
 @TODO next steps
-
-[[XYZ. How to release your core to the MEGA65 community]]
 
 ### Deprecated Reference Guide
 
