@@ -39,7 +39,7 @@ them alongside the guide.
 ## Release packaging
 
 * Package release artifacts with [[make_release.py]]
-* Publish your finished release using [[XYZ. How to release your core to the MEGA65 community]]
+* Publish your finished release using [[How to release your core to the MEGA65 community]]
 
 ## Deprecated
 
