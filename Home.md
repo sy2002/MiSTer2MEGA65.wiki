@@ -58,8 +58,6 @@ These older articles are kept for reference, but the porting guide supersedes th
 
 [[7. Get the core to synthesize]]
 
-@TODO next steps
-
 ### Deprecated Reference Guide
 
 [[Architecture]]
