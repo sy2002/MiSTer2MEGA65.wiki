@@ -36,6 +36,11 @@ them alongside the guide.
 * Support your users with [[Welcome and Help Screens]]
 * Fine-tune your core's behavior using [[config.vhd Switches and Settings]]
 
+## Reference Guide
+
+* [[Devices]]
+* [[Shell memory layout]]
+
 ## Release packaging
 
 * Package release artifacts with [[make_release.py]]
