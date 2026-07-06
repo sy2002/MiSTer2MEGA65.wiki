@@ -6,7 +6,7 @@ Since [[QNICE]] does not offer a dynamic memory management system, the [[Shell]]
 2. When browsing through deeply structured libraries of files, make sure that the file browser remembers
    all the subfolders so that as soon as you start to "climb up" the directory-tree again (i.e. leave
    a subdirectory) the file-browser continues where you left off.
-3. Have an [[On Screen Menu]] with as many menu items and sub-menus as possible.
+3. Have an [[On‐Screen‐Menu (OSM)]] with as many menu items and sub-menus as possible.
 
 You can configure the memory layout in [[m2m-rom.asm]]. Go to the section that is called `Heap and Stack` and locate the following constants:
 
