@@ -31,7 +31,7 @@ development itself.
 
 *  "**Why:**" explains rationale.
 
-* File references are repo-relative; "C64MEGA65" means the reference port at github.com/MJoergen/C64MEGA65, "the Amiga port" means the `AExp` repo this guide was written in. Important: `AExp` is an experiment done by sy2002 that currently is not publicly available to the MEGA65 community. Verify line numbers against the repos when in doubt - code moves.
+* File references are repo-relative; "C64MEGA65" means the reference port at [github.com/MJoergen/C64MEGA65](https://github.com/MJoergen/C64MEGA65), "the Amiga port" means the `AExp` repo this guide was written in. Important: `AExp` is an experiment done by sy2002 that currently is not publicly available to the MEGA65 community. Verify line numbers against the repos when in doubt - code moves.
 
 ---
 
@@ -150,7 +150,7 @@ what options its menu offers, because all of that is encoded in `CONF_STR` (see
 The official MiSTer developer documentation is worth reading once before you start,
 even though we port *from* MiSTer rather than *to* it: the chapters "Porting Cores",
 "Core Configuration String", "Overview of emu module" and "sys - hps_io" at
-https://mister-devel.github.io/MkDocs_MiSTer/developer/ describe layer 2 and 3 from
+[https://mister-devel.github.io/MkDocs_MiSTer/developer/](https://mister-devel.github.io/MkDocs_MiSTer/developer/) describe layer 2 and 3 from
 the authors' perspective. You do not need to understand every detail; you need to
 know where to look things up.
 
@@ -1016,7 +1016,7 @@ Expected outcome: a feature table with a "milestone 1?" column, mostly "no".
 **S2 - Read the MiSTer developer documentation chapters.**
 If MiSTer is new to you, skim the [[MiSTer Quick Reference Guide]] first for a
 self-contained orientation. Then read
-these chapters of the MiSTer developer docs (MiSTer-devel documentation site, mister-devel.github.io/MkDocs_MiSTer, "Developer" section, plus the wiki of the MiSTer Template_MiSTer repo):
+these chapters of the MiSTer developer docs (MiSTer-devel documentation site, [mister-devel.github.io/MkDocs_MiSTer](https://mister-devel.github.io/MkDocs_MiSTer), "Developer" section, plus the wiki of the MiSTer Template_MiSTer repo):
 
 - "Porting Cores" - how a MiSTer core is structured around the `emu` module.
 - "Core Config String" - the `CONF_STR` grammar (you will dissect your core's instance in S4).
@@ -1116,7 +1116,7 @@ Write one sentence that an outside observer can verify on a screen. C64: "the PA
 Phase 1 ends with a proof, not with a pile of files: the UNMODIFIED M2M template (its built-in demo core) synthesized by you, on your machine, running on your MEGA65. Only then do you know that your toolchain, your Vivado, your board and your flashing workflow all work - so that when Phase 3 fails, you know it is your port and not your setup.
 
 **S16 - Create your port repo from the M2M template (NOT a fork).**
-Go to https://github.com/sy2002/MiSTer2MEGA65 and press the green "Use this template" button (MiSTer2MEGA65.wiki/2.-First-Steps.md:65). Name the repo after your port (convention: `<Machine>MEGA65`, e.g. `C64MEGA65`).
+Go to [https://github.com/sy2002/MiSTer2MEGA65](https://github.com/sy2002/MiSTer2MEGA65) and press the green "Use this template" button (MiSTer2MEGA65.wiki/2.-First-Steps.md:65). Name the repo after your port (convention: `<Machine>MEGA65`, e.g. `C64MEGA65`).
 
 **Why not a fork:** a fork is for contributing back; a template instantiation gives you an independent repo with its own issues/releases, which is what a core port is. You still want framework updates - that is what the `upstream` remote in S17 is for. (Working offline/locally? `git clone https://github.com/sy2002/MiSTer2MEGA65.git <MyPort> && cd <MyPort> && rm -rf .git && git init` is the local equivalent; you lose nothing because the template history is not yours anyway.)
 
@@ -1204,7 +1204,7 @@ The fast path needs a JTAG adapter (Trenz TE0790-03 "XMOD"): either use Vivado's
 m65 -q CORE-R3.runs/impl_1/mega65_r3.bit
 ```
 
-`-q` is the correct option for non-MEGA65-OS ("alternative") cores (MiSTer2MEGA65.wiki/2.-First-Steps.md:191). Keep a `CORE/load_bitstream.sh` one-liner for this; the C64 reference repo carries the same convenience pattern (C64MEGA65 CORE/load_bitstream.sh). The wiki's verdict stands: JTAG makes the workflow "100x faster" than flashing - treat the adapter as a required tool for a serious port. Prebuilt binaries: github.com/MEGA65/mega65-tools/releases/tag/CI-latest; on macOS you must clear the Gatekeeper quarantine on the unsigned `m65`/`bit2core` binaries once before they run.
+`-q` is the correct option for non-MEGA65-OS ("alternative") cores (MiSTer2MEGA65.wiki/2.-First-Steps.md:191). Keep a `CORE/load_bitstream.sh` one-liner for this; the C64 reference repo carries the same convenience pattern (C64MEGA65 CORE/load_bitstream.sh). The wiki's verdict stands: JTAG makes the workflow "100x faster" than flashing - treat the adapter as a required tool for a serious port. Prebuilt binaries: [github.com/MEGA65/mega65-tools/releases/tag/CI-latest](https://github.com/MEGA65/mega65-tools/releases/tag/CI-latest); on macOS you must clear the Gatekeeper quarantine on the unsigned `m65`/`bit2core` binaries once before they run.
 
 **S27 - Alternative without JTAG: bit2core and the No Scroll menu.**
 Convert the bitstream to a `.cor` core file and flash it via the MEGA65's built-in core menu (hold "No Scroll" at power-on):
@@ -1958,7 +1958,7 @@ This part is the reference catalog you will grep while porting. Every MiSTer cor
 for Quartus (Intel/Altera); the MEGA65 lives in Vivado (AMD/Xilinx). The two tools disagree
 on language strictness, on vendor primitives, and on what "legal Verilog" even means. The
 patterns below are the complete set of incompatibilities encountered while porting the
-C64 core (reference: C64MEGA65, github.com/MJoergen/C64MEGA65, submodule CORE/C64_MiSTerMEGA65)
+C64 core (reference: C64MEGA65, [github.com/MJoergen/C64MEGA65](https://github.com/MJoergen/C64MEGA65), submodule CORE/C64_MiSTerMEGA65)
 and the Amiga 500 core (this repo, submodule CORE/Minimig_MiSTerMEGA65). Each pattern gives
 the Vivado symptom (error code verbatim where one exists), the root cause, the fix with
 before/after code, and a verified example citation into one of the two repositories.
@@ -4766,33 +4766,33 @@ Amiga terms used in this guide (Amiga port):
 
 ## 4.8 Appendix E - sources and further reading
 
-### 4.8.2 MiSTer-side references
+### 4.8.1 MiSTer-side references
 
 - **[[MiSTer Quick Reference Guide]]** (this wiki): a
   standalone, MiSTer-side primer for the concepts Part I maps to M2M - the OSD and
   `CONF_STR`, the `emu` module, the HPS services, and the video/audio/memory model,
   written for a developer who may never have owned a MiSTer. Read it first if MiSTer is
   unfamiliar; then use the upstream sources below for authoritative detail.
-- The MiSTer developer documentation: github.com/MiSTer-devel/MkDocs_MiSTer
-  (rendered at mister-devel.github.io/MkDocs_MiSTer) - core structure, the
+- The MiSTer developer documentation: [github.com/MiSTer-devel/MkDocs_MiSTer](https://github.com/MiSTer-devel/MkDocs_MiSTer)
+  (rendered at [mister-devel.github.io/MkDocs_MiSTer](https://mister-devel.github.io/MkDocs_MiSTer)) - core structure, the
   `emu` module, `CONF_STR`, the HPS/`hps_io` interface, video guidelines. Read
   it to understand what the upstream core *expects*; this guide tells you what
   to do about it.
-- `Main_MiSTer` (github.com/MiSTer-devel/Main_MiSTer), especially
+- `Main_MiSTer` ([github.com/MiSTer-devel/Main_MiSTer](https://github.com/MiSTer-devel/Main_MiSTer)), especially
   `user_io.cpp` and `file_io.cpp`: the authoritative definition of the
   hps_io protocol, CONF_STR options, RTC format (cited by C64
   main.vhd:241 for `rtc_i`), and ioctl semantics. When the meaning of an
   emu-module port is unclear, the HPS source is the truth.
-- `Template_MiSTer` (github.com/MiSTer-devel/Template_MiSTer): the
+- `Template_MiSTer` ([github.com/MiSTer-devel/Template_MiSTer](https://github.com/MiSTer-devel/Template_MiSTer)): the
   upstream skeleton; comparing your MiSTer core against it separates
   core logic from MiSTer boilerplate.
 - Your core's upstream repo and its git history (for the Amiga:
-  github.com/MiSTer-devel/Minimig-AGA_MiSTer) - port fixes upstream
+  [github.com/MiSTer-devel/Minimig-AGA_MiSTer](https://github.com/MiSTer-devel/Minimig-AGA_MiSTer)) - port fixes upstream
   applies after your fork are candidates for cherry-picking.
 
-### 4.8.3 The reference ports as living documentation
+### 4.8.2 The reference ports as living documentation
 
-- **C64MEGA65** (github.com/MJoergen/C64MEGA65): the most complete M2M port and the
+- **C64MEGA65** ([github.com/MJoergen/C64MEGA65](https://github.com/MJoergen/C64MEGA65)): the most complete M2M port and the
   source of most patterns in this guide. Its `CORE/C64_MiSTerMEGA65`
   submodule's develop-branch history documents, commit by commit, how a
   Quartus-targeted MiSTer core was adapted to Vivado - read it before
@@ -4803,11 +4803,11 @@ Amiga terms used in this guide (Amiga port):
   architecture). Its git log records every porting fix with rationale,
   and doc/synthesis-handoff.md preserves the timing-closure war story
   summarized in 4.2.
-- The M2M template repo (github.com/sy2002/MiSTer2MEGA65, tag V2.0.1): the pristine
+- The M2M template repo ([github.com/sy2002/MiSTer2MEGA65](https://github.com/sy2002/MiSTer2MEGA65), tag V2.0.1): the pristine
   starting point; diff your port against it to see everything you have
   touched.
 
-### 4.8.4 Xilinx documentation worth actually reading
+### 4.8.3 Xilinx documentation worth actually reading
 
 - **UG901** (Vivado Synthesis Guide): the "HDL Coding Techniques"
   chapter - RAM/ROM inference rules, `ram_style`/`rom_style`
@@ -4824,7 +4824,7 @@ Amiga terms used in this guide (Amiga port):
   including trigger/capture setup; plus Xilinx answer record AR 63292
   (JTAG frequency vs ILA, the 1/3 rule).
 
-### 4.8.5 Closing rule of thumb
+### 4.8.4 Closing rule of thumb
 
 **RULE:** When this guide, the wiki, and the source code disagree, the
 source code of M2M V2.0.1 and the C64MEGA65 reference port win - and the

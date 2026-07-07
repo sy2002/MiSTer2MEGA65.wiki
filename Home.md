@@ -87,8 +87,6 @@ These older articles are kept for reference, but the porting guide supersedes th
 
 [[clk.vhd]]
 
-[[Clock Domain Crossing (CDC)]]
-
 [[config.vhd]]
 
 [[Debugging]]
