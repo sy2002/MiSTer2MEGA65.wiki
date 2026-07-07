@@ -41,6 +41,7 @@ The Ultimate MiSTer2MEGA65 Porting Guide
 ========================================
 
 After you've run through the three steps above, continue with
+the [[MiSTer Quick Reference Guide]] and after that work with
 [[The Ultimate MiSTer2MEGA65 Porting Guide]]. It's your main
 companion from here on and covers the whole porting process.
 
