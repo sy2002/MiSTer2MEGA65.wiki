@@ -94,6 +94,12 @@ into (1.4). Parts II and III then turn this model into concrete porting steps.
 
 ## 1.1 What a MiSTer core is made of - the anatomy every porter must know
 
+**New to MiSTer?** Read the companion wiki page [[MiSTer Quick Reference Guide]] first
+- a standalone, MiSTer-side primer for the
+concepts this part assumes (the OSD and `CONF_STR`, the `emu` module, the HPS services,
+and the video/audio/memory model), written for a developer who may never have owned a
+MiSTer. This part then maps each of those concepts onto its M2M replacement.
+
 Before you touch any M2M file, you must be able to read a MiSTer core repository
 fluently. MiSTer is a very disciplined project; every core repository has the same
 three-layer layout, and your entire port is an exercise in understanding layer 3
@@ -414,7 +420,7 @@ canonical example of all of them:
 | `CORE/vhdl/main.vhd` | The machine wrapper, your re-implementation of `emu`'s glue role: instantiates the actual MiSTer core module(s) and adapts keyboard, video, audio, joysticks. Lives entirely in the core clock domain. |
 | `CORE/vhdl/clk.vhd` | Your MMCM(s) generating the core clock(s) - the replacement for `rtl/pll` (see 1.3.7). |
 | `CORE/vhdl/globals.vhd` | Core constants for the framework: `CORE_CLK_SPEED`, ROM/CRT load lists (`C_CRTROMS_AUTO`/`C_CRTROMS_MAN`), vdrive configuration (`C_VDNUM`, `C_VD_DEVICE`, `C_VD_BUFFER`), QNICE device IDs. |
-| `CORE/vhdl/config.vhd` | The Shell configuration: OSM menu structure, welcome/help screens, file-browser defaults - M2M's CONF_STR equivalent (see 1.3.1). |
+| `CORE/vhdl/config.vhd` | The Shell configuration: OSM menu structure, welcome/help screens, file-browser defaults - M2M's CONF_STR equivalent (see 1.3.1; and the [[config.vhd Switches and Settings]] and [[Welcome and Help Screens]] pages). |
 | `CORE/vhdl/keyboard.vhd` | Core-specific keyboard mapping from M2M's key-number protocol to whatever the core wants (see 1.3.4). |
 | `CORE/m2m-rom/m2m-rom.asm` | The QNICE firmware build file: includes the framework firmware and your callback implementations (see 1.2.4). |
 | `CORE/CORE.xdc` | Core-specific timing constraints: your generated clocks, CDC exceptions (see 1.3.8 and Part II). |
@@ -491,7 +497,7 @@ inject PRG files and take RAM snapshots), the vdrives device, a disk-image buffe
 RAM, the CRT cartridge device, the PRG loader, and two custom-Kernal ROM devices.
 Anything that "behaves like a RAM or ROM from the perspective of QNICE" can be a
 device - this one mechanism carries ROM loading, disk buffering, core control
-registers and debug visibility (see Part III).
+registers and debug visibility (see Part III and the [[Devices]] reference).
 
 ### 1.2.6 Clock domains, the prefix convention, OSM control vector, gp register
 
@@ -566,7 +572,7 @@ The subsections add the detail you need to actually do each row.
 
 In MiSTer, CONF_STR defines the menu and the ARM packs the user's choices into
 `status[63:0]`, including multi-bit fields (`O45` = a 2-bit field). In M2M you
-declare the menu in `CORE/vhdl/config.vhd` as a list of menu items with group IDs,
+declare the menu in `CORE/vhdl/config.vhd` (the OSM authoring workflow is the [[On‐Screen‐Menu (OSM)]] page) as a list of menu items with group IDs,
 defaults (`OPTM_G_STDSEL`), separator lines, submenus and headlines (the `OPTM_G_*`
 flag constants are documented in C64MEGA65 CORE/vhdl/config.vhd:338-346), and the
 Shell maintains one bit per *menu line* in the 256-bit `osm_control` vector. Three
@@ -1008,7 +1014,9 @@ Before reading a single line of RTL, use the core the way an end user does: on a
 Expected outcome: a feature table with a "milestone 1?" column, mostly "no".
 
 **S2 - Read the MiSTer developer documentation chapters.**
-Read these chapters of the MiSTer developer docs (MiSTer-devel documentation site, mister-devel.github.io/MkDocs_MiSTer, "Developer" section, plus the wiki of the MiSTer Template_MiSTer repo):
+If MiSTer is new to you, skim the [[MiSTer Quick Reference Guide]] first for a
+self-contained orientation. Then read
+these chapters of the MiSTer developer docs (MiSTer-devel documentation site, mister-devel.github.io/MkDocs_MiSTer, "Developer" section, plus the wiki of the MiSTer Template_MiSTer repo):
 
 - "Porting Cores" - how a MiSTer core is structured around the `emu` module.
 - "Core Config String" - the `CONF_STR` grammar (you will dissect your core's instance in S4).
@@ -1517,9 +1525,9 @@ qnice_video_mode_o <= C_VIDEO_HDMI_5_4_50   when qnice_osm_control_i(C_MENU_HDMI
 
 **RULE:** use `qnice_osm_control_i` only for things consumed in the QNICE domain (framework controls like the video mode), and `main_osm_control_i` for everything routed into main.vhd - the framework has already done the CDC for you; do not mix domains.
 
-**S82 - Welcome/help screens and the general settings block.** Help/welcome text lives in config.vhd as string constants assembled into `WHS_DATA` (C64MEGA65 CORE/vhdl/config.vhd:43-81, 200-208): set `WHS_RECORDS` (1..16; array position 0 is RESERVED for the welcome screen - if you only want help topics, leave position 0 empty) and `WHS_MAX_PAGES` (1..256 pages per topic); write each screen as a string constant (`SCR_WELCOME`, `HELP_1`, ...), concatenate them (`constant WHS_DATA : string := SCR_WELCOME & HELP_1 & HELP_2 & HELP_3;`) and compute each start offset with VHDL `'length` arithmetic - `HELP_1_START := SCR_WELCOME'length; HELP_2_START := HELP_1_START + HELP_1'length;` (config.vhd:206-208) - then fill the `WHS` record array (page_count, per-page page_start/page_length). Menu lines flagged `OPTM_G_HELP` bind positionally: first such line shows WHS(1), second WHS(2) (S80).
+**S82 - Welcome/help screens and the general settings block.** (The [[Welcome and Help Screens]] page is the authoring guide for this part.) Help/welcome text lives in config.vhd as string constants assembled into `WHS_DATA` (C64MEGA65 CORE/vhdl/config.vhd:43-81, 200-208): set `WHS_RECORDS` (1..16; array position 0 is RESERVED for the welcome screen - if you only want help topics, leave position 0 empty) and `WHS_MAX_PAGES` (1..256 pages per topic); write each screen as a string constant (`SCR_WELCOME`, `HELP_1`, ...), concatenate them (`constant WHS_DATA : string := SCR_WELCOME & HELP_1 & HELP_2 & HELP_3;`) and compute each start offset with VHDL `'length` arithmetic - `HELP_1_START := SCR_WELCOME'length; HELP_2_START := HELP_1_START + HELP_1'length;` (config.vhd:206-208) - then fill the `WHS` record array (page_count, per-page page_start/page_length). Menu lines flagged `OPTM_G_HELP` bind positionally: first such line shows WHS(1), second WHS(2) (S80).
 
-The general settings (selector x"0110") in the same file:
+The general settings (selector x"0110") in the same file - each documented in depth on the [[config.vhd Switches and Settings]] page:
 
 - `RESET_COUNTER : natural := 100` - how long the Shell keeps the core's reset asserted at system start, in QNICE polling loops (C64MEGA65 config.vhd:248).
 - `OPTM_PAUSE : boolean` - pause the core while the OSM is open. **RULE:** set true ONLY if your main.vhd actually implements `pause_i` (S58); the C64 has it `false` (config.vhd:251), and so does the Amiga port, with the reason documented: "minimig has no clean pause point" (Amiga port, CORE/vhdl/config.vhd:172-174). A true here with an unimplemented pause_i silently does nothing except confuse you later.
@@ -1899,7 +1907,7 @@ A bitstream that synthesizes, meets timing, and routes cleanly has earned exactl
 
 - A noticeable SD-card pause (about 2-3 seconds, plus load time) before the core starts is *normal*.
 - **A missing mandatory ROM is a designed-in fatal**: the Shell shows a fatal error screen naming the missing file (M2M/rom/crts-and-roms.asm:687, `_CRMA_FATAL`) and the core never starts. This screen is your friend - it proves the framework, video path, SD card, and config plumbing all work.
-- **Fatal "SD Card:" errors carry a 16-bit code `XXYY`** with a documented decoding chain: `XX < 0xEE` = controller-level error, decode `YY` via `t_error_code` and the `calcDebugOutputs` block in M2M/QNICE/vhdl/sd_spi.vhd; `0xEE21` = read/write collision between sd_spi.vhd and sdcard.vhd; `0xEEFF` = timeout in M2M/QNICE/monitor/sd_library.asm; other `0xEEYY` = FAT32 stack errors, decoded via the "FAT32 ERROR CODES" section of M2M/QNICE/monitor/sysdef.asm (MiSTer2MEGA65 wiki, Fatal-Errors.md). A "Heap corruption: Hint: MENU_HEAP_SIZE or OPTM_HEAP_SIZE" fatal means your config.vhd menu outgrew the Shell memory layout; the error code is the overrun in words.
+- **Fatal "SD Card:" errors carry a 16-bit code `XXYY`** with a documented decoding chain: `XX < 0xEE` = controller-level error, decode `YY` via `t_error_code` and the `calcDebugOutputs` block in M2M/QNICE/vhdl/sd_spi.vhd; `0xEE21` = read/write collision between sd_spi.vhd and sdcard.vhd; `0xEEFF` = timeout in M2M/QNICE/monitor/sd_library.asm; other `0xEEYY` = FAT32 stack errors, decoded via the "FAT32 ERROR CODES" section of M2M/QNICE/monitor/sysdef.asm (MiSTer2MEGA65 wiki, Fatal-Errors.md). A "Heap corruption: Hint: MENU_HEAP_SIZE or OPTM_HEAP_SIZE" fatal means your config.vhd menu outgrew the [[Shell memory layout]]; the error code is the overrun in words.
 - Then the moment of truth: for the Amiga port, dark gray, then light gray, then after a few seconds the Kickstart 1.3 "insert disk" hand in color, stable 50 Hz PAL on VGA (scandoubled) and HDMI (720p50) simultaneously (doc/synthesis-handoff.md, section 6 (Amiga port)). Define your core's equivalent expectation *in writing* before the test, including the timing - "gray for 4 seconds then hand" reads very differently from "gray forever" only if you knew the schedule.
 
 **S120 - The black-screen split: does the OSM show?** If the screen stays black, the single highest-value test is pressing **Help**: the On-Screen-Menu is rendered by the framework, not by your core. The full decision tree is Part IV, section 4.1; the first split:
@@ -3504,7 +3512,7 @@ This chapter is the compact reference of every surface where your code meets the
 
 ### 3.I.1 The QNICE device bus (core side)
 
-QNICE (the 50 MHz Shell CPU) reaches core-owned memories and devices through one multiplexed bus, presented to `mega65.vhd` as ((Amiga port) `CORE/vhdl/mega65.vhd:74-80`):
+QNICE (the 50 MHz Shell CPU) reaches core-owned memories and devices through one multiplexed bus (the wiki's [[Devices]] page is the deeper companion to this compact reference), presented to `mega65.vhd` as ((Amiga port) `CORE/vhdl/mega65.vhd:74-80`):
 
 ```vhdl
 qnice_dev_id_i   : in  std_logic_vector(15 downto 0);  -- device selector
@@ -3582,7 +3590,7 @@ The firmware reads `C_VDNUM` and the buffer list through sysinfo window 0x0000 a
 
 ### 3.I.4 The OSM control vector
 
-The On-Screen-Menu state arrives as a 256-bit vector in *both* clock domains: `qnice_osm_control_i` (QNICE domain, mega65.vhd:68) and `main_osm_control_i` (core domain, mega65.vhd:135; the crossing is the framework's, 3.F.1). The contract:
+For the menu-*authoring* side - building `OPTM_ITEMS`/`OPTM_GROUPS`, groups and submenus - see the [[On‐Screen‐Menu (OSM)]] page. The On-Screen-Menu state arrives as a 256-bit vector in *both* clock domains: `qnice_osm_control_i` (QNICE domain, mega65.vhd:68) and `main_osm_control_i` (core domain, mega65.vhd:135; the crossing is the framework's, 3.F.1). The contract:
 
 - **Bit index = zero-based line number in config.vhd's `OPTM_ITEMS` string.** Menu line 15 = vector bit 15. The firmware comment in sysdef.asm:185-186 states it: "the bit order is: bit 0 = topmost menu entry, the mapping is 1-to-1 to OPTM_ITEMS / OPTM_GROUPS in config.vhd". Define named constants for the indices next to where you consume them; the convention is `C_MENU_*` constants (C64MEGA65 `CORE/vhdl/mega65.vhd:320-342`; (Amiga port) mega65.vhd decodes its HDMI-mode lines 5-11 and CRT/audio lines 15-16 the same way, with the line-number mapping documented in config.vhd:294-297 right above `OPTM_ITEMS`).
 - A bit is '1' when the menu item is selected/checked. Group behavior (single-select vs multi-select vs submenu plumbing) is defined by `OPTM_GROUPS` in config.vhd (Amiga config.vhd:340-358 is a complete example incl. a submenu block); only *selectable* lines carry meaning in the vector - headline/line entries stay '0'.
@@ -4791,6 +4799,11 @@ This guide deliberately does NOT supersede:
 
 ### 4.8.2 MiSTer-side references
 
+- **[[MiSTer Quick Reference Guide]]** (this wiki): a
+  standalone, MiSTer-side primer for the concepts Part I maps to M2M - the OSD and
+  `CONF_STR`, the `emu` module, the HPS services, and the video/audio/memory model,
+  written for a developer who may never have owned a MiSTer. Read it first if MiSTer is
+  unfamiliar; then use the upstream sources below for authoritative detail.
 - The MiSTer developer wiki: github.com/MiSTer-devel/Wiki_MiSTer/wiki -
   core structure, the HPS interface, video guidelines. Read it to
   understand what the upstream core *expects*; this guide tells you what
