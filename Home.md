@@ -39,6 +39,7 @@ them alongside the guide.
 ## Reference Guide
 
 * [[Devices]]
+* [[MiSTer Quick Reference Guide]]
 * [[Shell memory layout]]
 
 ## Release packaging
@@ -49,8 +50,6 @@ them alongside the guide.
 ## Deprecated
 
 These older articles are kept for reference, but the porting guide supersedes them.
-
-[[4. Understand the MiSTer core]]
 
 [[5. Project set-up]]
 
