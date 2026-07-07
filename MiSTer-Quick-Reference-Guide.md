@@ -167,7 +167,8 @@ glance which services you can ignore in your port.
 - **`CLK_VIDEO` vs `CE_PIXEL`.** The core streams pixels on `CLK_VIDEO` but only on the
   cycles where `CE_PIXEL` is high. `CLK_VIDEO` usually *equals* the system clock; lower
   pixel rates are expressed by pulsing `CE_PIXEL`, not by making a slower clock. If the
-  pixel rate equals `CLK_VIDEO`, hold `CE_PIXEL` high.
+  pixel rate equals `CLK_VIDEO`, hold `CE_PIXEL` high. That pattern — one fast clock plus an
+  enable pulsed at the slower rate — is the central idea of [[Clocking and Clock Domain Crossing]].
 - **`VGA_DE = ~(VBlank | HBlank)`.** MiSTer emits a single active-display-enable that is the
   *inverse* of blanking. (M2M instead wants the two blanking signals directly — a small but
   important difference; see §7.)
@@ -451,7 +452,8 @@ almost nothing to spare, so its disk image and the scaler framebuffer both live 
 and adding an IDE hard disk simply does not fit.
 
 → DDR3/SDRAM both map to **HyperRAM**, driven as an Avalon-MM master (`hr_core_*`), usually
-through a CDC FIFO and a read cache. The details, plus the roadmap for using the newer boards'
+through a CDC FIFO and a read cache — that hop from your core clock into the 100 MHz HyperRAM
+clock is itself a clock-domain crossing (see [[Clocking and Clock Domain Crossing]]). The details, plus the roadmap for using the newer boards'
 SDRAM as a second memory, are in [[Devices]] and the Ultimate Guide's §1.4.
 
 ---
@@ -483,7 +485,10 @@ lessons transfer directly:
   portable as-is. M2M cores usually synthesize one fixed clock plan per video standard, or
   instantiate parallel MMCMs and switch between them glitch-free. When you first bring a core
   up, pick one standard (say PAL), ignore the rest, and add complexity later. The Ultimate
-  Guide's §1.3.7 covers `clk.vhd`.
+  Guide's §1.3.7 covers `clk.vhd`. For the ideas underneath all of this — clock enables, hitting
+the frequency exactly, dynamic reconfiguration, and the clock-domain-crossing traps that arrive
+with M2M's several clocks — the [[Clocking and Clock Domain Crossing]] article walks them from
+first principles.
 
 **Reset.** The canonical core reset is `wire reset = RESET | status[0] | buttons[1];` — the
 framework's power-on reset, OR the soft-reset menu bit, OR a physical button. One sharp edge:
@@ -557,8 +562,9 @@ You now have the MiSTer mental model. Turn it into a port:
 - **Building the menu:** [[On‐Screen‐Menu (OSM)]], [[Welcome and Help Screens]],
   [[config.vhd Switches and Settings]] — everything the `CONF_STR` → `config.vhd` translation
   needs.
-- **Reference:** [[Devices]] (the QNICE device bus, ROM loading, virtual drives, HyperRAM),
-  [[Shell memory layout]], and [[Video pipeline and output]].
+- **Reference:** [[Clocking and Clock Domain Crossing]] (clocks, clock enables, and safe
+  clock-domain crossing), [[Devices]] (the QNICE device bus, ROM loading, virtual drives,
+  HyperRAM), [[Shell memory layout]], and [[Video pipeline and output]].
 
 And for the authoritative MiSTer-side detail, MiSTer's own developer documentation is the
 source of record — especially
