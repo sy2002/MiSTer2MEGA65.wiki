@@ -9,6 +9,24 @@ to port your first core.
 Please note that the MiSTer2MEGA65 framework will often be abbreviated to
 **M2M** throughout this Wiki.
 
+New to FPGAs?
+=============
+
+The MEGA65 hardware together with the M2M framework is a wonderful way to
+get into FPGAs and Hardware Description Languages. Thanks to the demo core
+that is part of the M2M framework, you have an playground that is easy to
+get started with as you will see later in the [[3. "Hello World" Tutorial]].
+
+Here are two books that bring you up to speed:
+
+* Helen DuBlumont's [FPGAs with VHDL: first steps](https://github.com/sy2002/MiSTer2MEGA65/blob/master/doc/wiki/assets/FPGAs_VHDL_First_Steps_v2p3.pdf) is a marvelous little textbook that
+does not assume any prior knowledge other than some generic software
+development experience. This is a superb starting point if you are
+new to the world of FPGAs.
+
+* Peter J. Ashenden's [The Designer's Guide To VHDL](https://www.sy2002x.de/hwdp/The_Designers_Guide_To_VHDL.pdf)
+is a great next step after Helen's book to dive deeper.
+
 Getting started with MiSTer2MEGA65
 ==================================
 
