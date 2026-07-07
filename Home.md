@@ -15,7 +15,8 @@ New to FPGAs?
 The MEGA65 hardware together with the M2M framework is a wonderful way to
 get into FPGAs and Hardware Description Languages. Thanks to the demo core
 that is part of the M2M framework, you have an playground that is easy to
-get started with as you will see later in the [[3. "Hello World" Tutorial]].
+get started with as you will see later in [[2. First Steps]] and
+the [[3. "Hello World" Tutorial]].
 
 Here are two books that bring you up to speed:
 
