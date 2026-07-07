@@ -56,6 +56,7 @@ them alongside the guide.
 
 ## Reference Guide
 
+* [[Clocking and Clock Domain Crossing]]
 * [[Devices]]
 * [[MiSTer Quick Reference Guide]]
 * [[Shell memory layout]]
