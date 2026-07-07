@@ -1345,6 +1345,8 @@ Every hit is real work, not a mechanical edit: `altsyncram`/`altdpram` instantia
 
 ## 2.4 Phase 4 - Clocks: clk.vhd
 
+(New to FPGA clocking and clock enables? The wiki's [[Clocking and Clock Domain Crossing]] article teaches the concepts this phase applies in practice.)
+
 Division of labor first: the M2M framework already generates every clock it needs for itself - QNICE 50 MHz, HyperRAM 100/100-delayed/200 MHz, audio 12.288 MHz (M2M/vhdl/clk_m2m.vhd:24-37) - plus the HDMI pixel clocks. Your job in `CORE/vhdl/clk.vhd` is ONLY the core's own clock domain(s). The MEGA65 board feeds you 100 MHz (`sys_clk_i`), and you derive the core clock from it with a Xilinx `MMCME2_ADV` primitive. There is no Quartus-style PLL megafunction and no dynamic PLL reconfiguration; both get replaced by patterns described below (and catalogued in Part III, section B).
 
 **S49 - Decide the clock architecture: one clock if at all possible.** List every clock the MiSTer core's `pll` instantiation produces and every clock port the emu module distributes (`clk_sys`, `clk_vid`, memory clocks, 2x clocks). Then ruthlessly reduce: a single core clock with *clock enables* for every derived rate is the M2M default and by far the easiest to constrain, to make timing on, and to reason about. MiSTer cores usually already work this way internally (Minimig: everything on one 28 MHz clock, the 7 MHz CPU bus and 3.5 MHz color clock are enables generated in amiga_clk.v). A second genuine clock is justified only when the core truly needs an unrelated frequency that cannot be an enable (e.g. a DDR memory PHY) - in that case add one more `CLKOUTn` output plus its own BUFG and its own synchronized reset, and treat every signal crossing between the two as formal CDC (Part III, section F). **RULE:** a rate that is an integer or fractional division of the core clock is a clock ENABLE, never a derived clock (see S53). MiSTer's runtime PLL reconfiguration (PAL/NTSC switching) is replaced by either two precomputed MMCM parameter sets (advanced, S54) or simply by supporting one video standard first. Also check the actual machine module(s) for inputs fed with `CLK_50M` (MiSTer's framework clock) directly - e.g. Apple-II's apple2_top uses it to derive a 6551 UART clock via a /27 divider. Classify each: if the frequency is genuinely needed by the emulated hardware, add a dedicated MMCM output (or adjust the internal divider constant for a frequency you already generate, with a provenance comment); never reuse the framework's QNICE 50 MHz clock for core logic - that creates an undeclared CDC.
@@ -3252,6 +3254,8 @@ Related, not strictly boundary issues but always co-occurring: `.v` files that u
 
 ## 3.F CDC and constraints (M2M-specific + general)
 
+(For the concepts behind clock-domain crossings - metastability, and why the synchronizer must match the signal's shape - see the wiki's [[Clocking and Clock Domain Crossing]] article; this section is the M2M-specific mechanics and constraints.)
+
 MiSTer cores are effectively single-clock designs (clk_sys plus enables); the M2M environment is not. Your core clock, the 50 MHz QNICE clock, the HyperRAM clock, the HDMI/video clocks and the audio clock all coexist, and every signal that moves between them is a clock domain crossing that Quartus never had to see. This chapter covers what the framework already handles, what you must handle, and how to constrain it.
 
 ### 3.F.1 What the framework crosses for you
@@ -4762,41 +4766,6 @@ Amiga terms used in this guide (Amiga port):
 
 ## 4.8 Appendix E - sources and further reading
 
-### 4.8.1 What this guide supersedes
-
-This guide replaces the porting-track chapters of the M2M wiki
-(MiSTer2MEGA65.wiki, on GitHub at
-github.com/sy2002/MiSTer2MEGA65/wiki). For porting purposes you should no
-longer need:
-
-- `2.-First-Steps.md` (covered by Part I)
-- `4.-Understand-the-MiSTer-core.md` (covered by Part I/II)
-- `6.-Basic-wiring.md` (covered by Part II and Appendices A/B)
-- `7.-Get-the-core-to-synthesize.md` (covered by Part III and 4.2)
-- `Debugging.md`, `Fatal-Errors.md` (both subsumed and extended by 4.1
-  and 4.3 - the wiki versions are explicitly marked incomplete)
-- `Video-pipeline-and-output.md`, `Clock-Domain-Crossing-(CDC).md`
-  (both @TODO stubs in the wiki; the verified facts live in Part III and
-  4.1.5)
-- `Caution-and-loose-ends.md` (its actionable items are folded into
-  4.1.2 and 4.6.1)
-
-This guide deliberately does NOT supersede:
-
-- `XYZ.-How-to-release-your-core-to-the-MEGA65-community.md` - the
-  release process (versioning, .cor flashing, community publication) is
-  out of scope here.
-- Framework-internal development documentation: `Architecture.md`,
-  `QNICE.md`, `Shell-memory-layout.md`, `m2m-rom.asm.md`,
-  `On-Screen-Menu.md`, `Virtual-Drives.md`,
-  `File--and-Directory-Browser.md` - consult these when you go beyond
-  the Shell's standard behavior and write substantial custom firmware.
-- `HDMI-back-powering-problem.md` - still the canonical description of
-  the R3/R3A hardware issue summarized in 4.1.1 (it links Dan's MEGA65
-  Welcome Guide hardware-issues page for tested HDMI switches).
-- `3.-"Hello-World"-Tutorial.md` - a gentler on-ramp if you have never
-  built the unmodified template.
-
 ### 4.8.2 MiSTer-side references
 
 - **[[MiSTer Quick Reference Guide]]** (this wiki): a
@@ -4804,9 +4773,10 @@ This guide deliberately does NOT supersede:
   `CONF_STR`, the `emu` module, the HPS services, and the video/audio/memory model,
   written for a developer who may never have owned a MiSTer. Read it first if MiSTer is
   unfamiliar; then use the upstream sources below for authoritative detail.
-- The MiSTer developer wiki: github.com/MiSTer-devel/Wiki_MiSTer/wiki -
-  core structure, the HPS interface, video guidelines. Read it to
-  understand what the upstream core *expects*; this guide tells you what
+- The MiSTer developer documentation: github.com/MiSTer-devel/MkDocs_MiSTer
+  (rendered at mister-devel.github.io/MkDocs_MiSTer) - core structure, the
+  `emu` module, `CONF_STR`, the HPS/`hps_io` interface, video guidelines. Read
+  it to understand what the upstream core *expects*; this guide tells you what
   to do about it.
 - `Main_MiSTer` (github.com/MiSTer-devel/Main_MiSTer), especially
   `user_io.cpp` and `file_io.cpp`: the authoritative definition of the
