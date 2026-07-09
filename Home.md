@@ -61,6 +61,7 @@ them alongside the guide.
 * [[Clocking and Clock Domain Crossing]]
 * [[Devices]]
 * [[HyperRAM for Beginners]]
+* [[HyperRAM FIFO and Caching Strategies]]
 * [[MiSTer Quick Reference Guide]]
 * [[Shell memory layout]]
 
