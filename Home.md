@@ -60,6 +60,7 @@ them alongside the guide.
 
 * [[Clocking and Clock Domain Crossing]]
 * [[Devices]]
+* [[HyperRAM for Beginners]]
 * [[MiSTer Quick Reference Guide]]
 * [[Shell memory layout]]
 
