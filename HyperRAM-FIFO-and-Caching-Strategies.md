@@ -241,11 +241,13 @@ complete Avalon master face on the HyperRAM clock (`m_clk_i`), and in between it
 request into a single FIFO word (`avm_fifo.vhd:42-46`):
 
 ```
-   one packed request word =  ┌─────────┬───────────┬────────────┬───────┐
-                              │ address │ writedata │ byteenable │ write │
-                              └─────────┴───────────┴────────────┴───────┘
-                               (the read/write bit rides along as `write`)
+   one packed request word (MSB on the left):
+   ┌───────┬────────────┬───────────┬─────────┐
+   │ write │ byteenable │ writedata │ address │
+   └───────┴────────────┴───────────┴─────────┘
+     1 bit     2 bits      16 bits    32 bits
 
+   The read/write direction rides along as the single `write` bit;
    burstcount is NOT in this word — it rides in a side-channel (see below)
 ```
 
@@ -397,8 +399,8 @@ means something.
 
 ## 4.1 Locality: the reason caches work at all
 
-A cache is a bet, and the bet is **locality** — the empirical fact that programs do not touch
-memory at random:
+A cache is a bet — or, more accurately, a prediction — and what it predicts is **locality**:
+the empirical fact that programs do not touch memory at random:
 
 - **Temporal locality** — if you touched an address, you will probably touch it *again soon*
   (a loop re-reads the same code; a bank stays selected for a while).
@@ -547,7 +549,7 @@ The clever part — the reason a single line suffices for endless sequential str
                                                                 prefetched in background
 ```
 
-Concretely, when `cache_offset_s` reaches `G_CACHE_SIZE/2-1`, the cache: shifts the second half
+Concretely, when `cache_offset_s` reaches `G_CACHE_SIZE/2-1`, the cache shifts the second half
 down to the front (`cache_data(0 .. N/2-1) <= cache_data(N/2 .. N-1)`, `avm_cache.vhd:120`);
 advances `cache_addr` by `G_CACHE_SIZE/2` (`:121`); and issues a background burst for the *next*
 `G_CACHE_SIZE/2` words from `cache_addr + G_CACHE_SIZE` (`:118-119`). It is a **double buffer

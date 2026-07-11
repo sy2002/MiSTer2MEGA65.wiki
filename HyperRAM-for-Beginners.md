@@ -144,12 +144,14 @@ section is the plain-English version.
 Every HyperBus transaction has the same skeleton:
 
 ```
-      pull CS# low   send 6-byte Command/Address    wait (latency)   stream data    release CS#
-CS#  ‾‾|________________________________________________________________________________|‾‾
-CK   ______|‾|_|‾|_|‾|________________________|‾|_|‾|_|‾|_|‾|_|‾|_|‾|______   (idle between txns)
-DQ   ------< CA0 CA1 CA2 CA3 CA4 CA5 >--------------------< D0 D1 D2 D3 ... >-----
-            └──── 48 bits, 3 clocks ────┘   └─ 4 or 8 clks ─┘  └ one word per clock ┘
+         |Command/Address|  latency  |   data burst  |
+CS#  ----____________________________________________----   Chip Select: low = one transaction
+CK   ____--__--__--__--__--__--__--__--__--__--__--______   clock runs only during the transaction
+DQ   ....<  48-bit CA   >............<D0><D1><D2><D3>....   command/address, wait, then the data
 ```
+
+*(In every timing diagram in this article `_` is logic low, `-` is logic high, and `<value>` is
+a value carried on a bus. The clock idles between transactions — it is not free-running.)*
 
 1. **Command/Address (CA).** The first thing on the wire is a **48-bit / 6-byte** header sent
    over three DDR clocks, MSB first. It encodes: read or write; whether you want the memory
@@ -287,11 +289,11 @@ that the slave stalls for three cycles, then returns the word two cycles after a
 
 ```
                 c1   c2   c3   c4   c5   c6   c7
-read     (m->s) _/‾‾‾‾‾‾‾‾‾‾‾‾‾\_______________  request, held high through the stall
-address  (m->s) ==<       A       >==============  frozen while waitrequest is high
-wait     (s->m) ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\___/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾  high = "not yet"; drops at c4 = ACCEPT
-rdvalid  (s->m) _________________________/‾\_______  one pulse when the word is ready (c6)
-readdata (s->m) =========================< D >=====  the returned word
+read     (m->s) --------------------_______________  request, held high through the stall
+address  (m->s) <        A         >...............  held valid until accepted
+wait     (s->m) ---------------____________________  high = "not yet"; drops at c4 = ACCEPT
+rdvalid  (s->m) _________________________-----_____  one pulse when the word is ready (c6)
+readdata (s->m) .........................< D >.....  the returned word
 ```
 
 (In these diagrams `wait` is `waitrequest` and `rdvalid` is `readdatavalid`.) Note the two
@@ -326,14 +328,13 @@ on the first **beat** only (a beat is one clock's worth of transfer on the bus);
 infers the rest of the addresses. A four-word read burst:
 
 ```
-                c1   c2         c9  c10  c11  c12
-read     (m->s) __/‾‾‾\____ ~~~ ________________     asserted until accepted
-address  (m->s) ==< A >==== ~~~ ================     first beat only
-burstcnt (m->s) ==< 4 >==== ~~~ ================     first beat only
-wait     (s->m) ‾‾\__/‾‾‾‾ ~~~ ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾     accept at c2
-rdvalid  (s->m) ________ ~~~ _/‾‾‾\/‾‾‾\/‾‾‾\/‾‾‾\  exactly 4 strobes, in order
-readdata (s->m) ========  ~~~ =< D0 >< D1 >< D2 >< D3 >
-                               (gap = HyperRAM latency, then a word per clock)
+                c1   c2   c3   c4   c5   c6   c7   c8
+read     (m->s) -----___________________________________  one request, accepted at c1
+address  (m->s) < A >...................................  first beat only
+burstcnt (m->s) < 4 >...................................  first beat only
+wait     (s->m) ________________________________________  no stall this time
+rdvalid  (s->m) ____________________--------------------  high for 4 cycles = 4 words, in order
+readdata (s->m) ....................< D0>< D1>< D2>< D3>  words arrive after the latency gap (c2-c4)
 ```
 
 A **write** burst is the mirror image with one asymmetry: you must *feed* `writedata` on `N`
@@ -609,24 +610,37 @@ in Part 6, and every reference core uses it.
 
 ## 5.5 Where in the 8 MB things live: `C_HMAP_*`
 
-The 8 MB is partitioned by hand, in `globals.vhd`, in units of one **4k-word window (8 KB)**.
-The cardinal rule from the Porting Guide (S77):
+The 8 MB is partitioned by hand, in `globals.vhd`, in units of one **4k-word window (8 KB)** — so
+the whole chip runs from window `x"0000"` at the bottom to `x"0400"` at the top (= 8 MB). The one
+partition line every core must respect (Porting Guide S77) is easiest to state as two boundaries:
 
-> **`C_HMAP_M2M = x"0000"` reserves the first 4 MB for the framework** (the ascal
-> framebuffers). **Never allocate your core's data below that** — the scaler will overwrite you.
-> Your regions start at window `x"0200"` and up.
+```
+   x"0000"                        x"0200"                           x"0400"
+   |  reserved for the framework  |        your core's region       |
+   |  (ascal video framebuffers)  |    (REU, cartridges, buffers)   |
+   C_HMAP_M2M                     C_HMAP_CORE                       C_HMAP_END
+```
 
-A window constant becomes a base address by appending twelve zero bits (multiply by 4096 words).
-The C64 core, for example, lays out `C_HMAP_CRT = x"0200"` (cartridges), then a disk-image
-staging area, then `C_HMAP_REU = x"03BF"`, with the top window kept as a burst guard. You will
-design your own map the same way; leave a little slack between regions.
+> **The framework owns the first 4 MB** — everything from `C_HMAP_M2M = x"0000"` up to (but not
+> including) `x"0200"`. **Your core owns the second 4 MB** — from `C_HMAP_CORE = x"0200"` up to
+> `C_HMAP_END = x"0400"` (the 8 MB top). So the rule is concrete: **put your data at or above
+> `x"0200"`, and never below it** — the video scaler lives beneath and will overwrite anything you
+> place there.
+
+A window constant becomes a byte/word base address by appending twelve zero bits (× 4096 words).
+Inside its 4 MB a core sub-divides as it likes: the C64 core, for example, starts its cartridge
+pool at `x"0200"`, adds a disk-image staging area, then its REU region higher up, and keeps the
+very top window as a burst guard. Design your own map the same way, and leave a little slack
+between areas. (In today's `globals.vhd` the framework boundary is the constant `C_HMAP_M2M` and
+the top is `C_HMAP_SIZE = x"0400"`; `C_HMAP_CORE` is simply a clear name for "where your region
+begins".)
 
 ## 5.6 How the Shell loads data into HyperRAM
 
 QNICE — the Shell CPU that runs the on-screen menu and reads the SD card — is arbiter tenant
-[0]. It reaches HyperRAM through `qnice2hyperram.vhd`, a small bridge exposed as QNICE device
-`0x0004` that turns one QNICE bus cycle into one **single-beat** Avalon transaction (QNICE is
-slow and pokes one word at a time; there is no burst benefit). This is the path the Shell uses to **stream
+[0]. It reaches HyperRAM through `qnice2hyperram.vhd`, a small bridge that turns one QNICE bus
+cycle into one **single-beat** Avalon transaction (QNICE is slow and pokes one word at a time;
+there is no burst benefit). This is the path the Shell uses to **stream
 a file from the SD card into HyperRAM** — a cartridge image, a ROM, a disk image — before your
 core serves it. You will see this used to great effect in the case studies (Parts 8–9). For the
 QNICE device-bus mechanics in general, see [[Devices]].
@@ -1007,7 +1021,7 @@ does not fit, and can tolerate it, goes to HyperRAM.
    in your HyperRAM region via a `C_HMAP_*` base (§5.5).
 2. Put **`avm_cache`** right after it, **on your core's clock**, if access is sequential.
 3. Cross into `hr_clk` with **`avm_fifo`**.
-4. If you have more than one HyperRAM client, merge them with your own **`avm_arbit_general`**.
+4. If you have more than one HyperRAM client, merge them with an **`avm_arbit_general`**.
 5. Drive **`hr_core_*`** from that — from the FIFO's registered output or the stock arbiter,
    with **no hand-rolled combinational logic of your own** spliced onto the bus in between.
 6. If the data comes from a file, let the **Shell stream it in** via `qnice2hyperram` (+
@@ -1026,7 +1040,8 @@ does not fit, and can tolerate it, goes to HyperRAM.
 - **Cache before the CDC;** no hand-rolled combinational glue just before `hr_core_*` (the
   FIFO's registered output or the stock arbiter is what belongs there).
 - **A read cache over read-write memory must be write-through,** or reads go stale.
-- **Never allocate below `C_HMAP_M2M`** (the first 4 MB) — the scaler will overwrite you.
+- **Keep your data at or above `x"0200"` (`C_HMAP_CORE`)** — the framework owns the first 4 MB
+  below it, and the scaler will overwrite anything you place there.
 - **Don't write HyperRAM tri-state or constraints** — the framework owns them.
 - **Don't decouple the HyperRAM reset** from the core reset.
 
