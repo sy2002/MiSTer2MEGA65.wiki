@@ -682,14 +682,15 @@ Strip `m2m-rom.asm` to its skeleton and you see five regions:
 START_FIRMWARE  RBRA    START_SHELL, 1  ; "run the Shell." Replace this to run your own firmware.
 
 ; --- 3. Your callbacks (Part 5) ---------------------------------------
-SUBMENU_SUMMARY ...                     ; the eight points where the Shell stops
-FILTER_FILES    ...                     ; and asks your core what to do.
-PREP_LOAD_IMAGE ...                     ; In the template these are trivial stubs;
-PREP_START      ...                     ; you override the ones your core needs.
-OSM_SEL_PRE     ...
-OSM_SEL_POST    ...
-CUSTOM_MSG      ...
-HANDLE_CORE_IO  ...                     ; a per-iteration slice of background time
+; Trivial stubs in the template — override only the ones your core needs:
+SUBMENU_SUMMARY ...                     ; live summary for a submenu headline
+FILTER_FILES    ...                     ; show or hide a file in the browser
+PREP_LOAD_IMAGE ...                     ; validate an image; return its type
+PREP_START      ...                     ; one-time prep before the core runs
+OSM_SEL_PRE     ...                     ; before a menu selection is applied
+OSM_SEL_POST    ...                     ; after a menu selection is applied
+CUSTOM_MSG      ...                     ; a core-specific browser message
+HANDLE_CORE_IO  ...                     ; per-iteration background time slice
 
 ; --- 4. Your constants and strings ------------------------------------
 END_OF_ROM      .DW 0                   ; marks the end of the ROM image
@@ -804,9 +805,9 @@ item. The framework ships each callback as a trivial stub that returns `R8 = 0`,
 opinion, do the default." You override the handful your core actually needs. That is, to a first
 approximation, the whole job of porting the firmware.
 
-Every callback follows the calling convention from Part 2: arguments arrive in `R8`, `R9`, `R10`
-(and sometimes `R11`), results go back in `R8`/`R9`, and the routine brackets its work with
-`INCRB`/`DECRB`. What differs is what the registers *mean* and — importantly — what the Shell
+The callbacks in the table below follow the calling convention from Part 2: arguments arrive in
+`R8`, `R9`, `R10` (and sometimes `R11`), results go back in `R8`/`R9`, and the routine brackets
+its work with `INCRB`/`DECRB`. What differs is what the registers *mean* and — importantly — what the Shell
 does with a non-zero return. There are two conventions, and one sharp distinction worth learning
 before the details:
 
@@ -975,6 +976,13 @@ from the very next frame. But change something that only takes effect on a clean
 the expansion-port mode, or the REU memory expansion — and it fires a *soft* reset that reboots the
 C64 while deliberately keeping any loaded cartridge in place, so the cartridge re-launches
 automatically. Different settings, different responses, all keyed off the group id you changed.
+
+The Amiga core uses the same two callbacks as a matched *bracket*, which is a nice second reason
+the pair exists. Its `OSM_SEL_PRE` raises a flag meaning "a menu sub-activity is now running" — the
+file browser, or a help screen — and its `OSM_SEL_POST` clears it once that sub-activity returns.
+Because the two hooks wrap the *entire* selection, the core's background floppy-eject gesture
+(Part 7) can tell whether a Space press belongs to the menu itself or to a sub-screen opened from
+it. Same PRE/POST timing, used not to intercept a value but to fence a span of time.
 
 ## 5.6 `HANDLE_CORE_IO` — a slice of time on every pass
 
@@ -1199,25 +1207,18 @@ firmware.
 
 ## 7.3 The seam: the `HANDLE_CORE_IO` heartbeat
 
-The engine that follows is built on the `HANDLE_CORE_IO` callback from Part 5 (§5.6). It is worth
-recalling *why* that callback is the right foundation: the Shell calls it from inside `HANDLE_IO`,
-which runs on every main-loop pass *and* inside every blocking wait loop (Part 4). So the
-write-back keeps progressing even while the user sits in the menu or the browser — exactly the
-heartbeat a background task needs. Its contract is what makes it safe to build on:
+The engine that follows is built on the `HANDLE_CORE_IO` callback from Part 5 (§5.6) — the
+per-iteration slice of time the Shell grants your core. Its contract (preserve every register,
+return quickly, leave the porthole as you found it) is what makes it safe to run a flusher inside;
+and the property that matters most here is the one from §5.6: because `HANDLE_IO` calls it from
+every blocking wait loop as well as the main loop (Part 4), the write-back keeps advancing even
+while the user sits in the menu or the browser — a disk write begun before you opened the menu
+still finishes while you are in it.
 
-- It is called on every `HANDLE_IO` iteration — main loop and all wait loops — so it runs
-  constantly, even while the menu or browser is open.
-- It must **preserve every register** (it brackets itself with `SYSCALL(enter, 1)` /
-  `SYSCALL(leave, 1)`), because the Shell code it interrupts is mid-computation.
-- It must **return quickly**: this is cooperative multitasking, so it does at most a tiny slice of
-  work per call and yields.
-- It may change the porthole selection (as `HANDLE_IO` itself does), but must otherwise be
-  invisible.
-
-One consequence shapes the whole design: because `HANDLE_IO` is reached from *boot-time* wait
-loops — before `PREP_START` runs, when RAM variables are still undefined — the write-back state
-cannot be initialized in `PREP_START`. AExp instead seeds it from `START_FIRMWARE`, the very first
-thing the firmware does, so the hook is safe to call from the first instant.
+That "every iteration, from the first instant of boot" reach forces one concrete decision. Because
+`HANDLE_CORE_IO` can fire from boot-time wait loops — before `PREP_START` runs, when RAM variables
+are still undefined — AExp seeds all of its write-back state from `START_FIRMWARE`, the first thing
+the firmware does, rather than from `PREP_START`, where it would be too late.
 
 ## 7.4 The keystone: snapshot the file handle
 
