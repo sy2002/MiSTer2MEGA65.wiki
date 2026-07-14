@@ -63,6 +63,7 @@ them alongside the guide.
 * [[HyperRAM for Beginners]]
 * [[HyperRAM FIFO and Caching Strategies]]
 * [[MiSTer Quick Reference Guide]]
+* [[QNICE and the Shell ROM (m2m-rom.asm)]]
 * [[Shell memory layout]]
 
 ## Release packaging
@@ -106,15 +107,11 @@ These older articles are kept for reference, but the porting guide supersedes th
 
 [[keyboard.vhd]]
 
-[[m2m-rom.asm]]
-
 [[main.vhd]]
 
 [[mega65.vhd]]
 
 [[On-Screen-Menu]]
-
-[[QNICE]]
 
 [[RAMs and ROMs]]
 
