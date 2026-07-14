@@ -682,13 +682,14 @@ Strip `m2m-rom.asm` to its skeleton and you see five regions:
 START_FIRMWARE  RBRA    START_SHELL, 1  ; "run the Shell." Replace this to run your own firmware.
 
 ; --- 3. Your callbacks (Part 5) ---------------------------------------
-SUBMENU_SUMMARY ...                     ; the seven points where the Shell stops
+SUBMENU_SUMMARY ...                     ; the eight points where the Shell stops
 FILTER_FILES    ...                     ; and asks your core what to do.
 PREP_LOAD_IMAGE ...                     ; In the template these are trivial stubs;
 PREP_START      ...                     ; you override the ones your core needs.
 OSM_SEL_PRE     ...
 OSM_SEL_POST    ...
 CUSTOM_MSG      ...
+HANDLE_CORE_IO  ...                     ; a per-iteration slice of background time
 
 ; --- 4. Your constants and strings ------------------------------------
 END_OF_ROM      .DW 0                   ; marks the end of the ROM image
@@ -777,8 +778,10 @@ menu, when you pick a mount item and the browser opens.
 The most important line for the rest of this article is the first one: **`HANDLE_IO`**. This is
 the framework's per-iteration IO service. On every pass it checks whether the SD card changed,
 then walks each virtual drive, satisfying the core's block reads and writes and doing the
-background write-back of any dirty disk cache. This is the machinery that lets a mounted disk
-image behave, to the emulated machine, like a real spinning drive.
+background write-back of any dirty disk cache — and it calls your `HANDLE_CORE_IO` callback
+(§5.6), handing your core its own slice of time on every pass. The virtual-drive part is the
+machinery that lets a mounted disk image behave, to the emulated machine, like a real spinning
+drive.
 
 And here is the subtle, load-bearing fact — remember it for Part 7. `HANDLE_IO` is *not* only
 called from `MAIN_LOOP`. It is *also* called from inside every blocking wait loop in the Shell:
@@ -824,11 +827,14 @@ choice, it does so not by returning an error but by *mutating the menu state dir
 helper called `M2M$FORCE_MENU` (Part 6). Keep that in mind; it explains code that would
 otherwise look strange.
 
-(There is also an eighth callback, `HANDLE_CORE_IO`, that the Amiga core adds and the stock
-framework does not yet have. It is the key to Part 7, so we hold it until then.)
+The seven in the table are all *event-driven*: the Shell calls each one in response to a specific
+action. There is an eighth callback of a different character — `HANDLE_CORE_IO` — which the Shell
+calls on *every* iteration, to give your core a slice of background time. Because it is not tied
+to any single event, we meet it last (§5.6).
 
-We will walk the seven in the order a user experiences them: presenting the menu, browsing for a
-file, mounting it, starting the core, and reacting to selections.
+We will walk the seven event-driven callbacks in the order a user experiences them — presenting
+the menu, browsing for a file, mounting it, starting the core, and reacting to selections — and
+then the per-iteration eighth.
 
 ## 5.1 `SUBMENU_SUMMARY` — a living headline for a submenu
 
@@ -970,10 +976,44 @@ the expansion-port mode, or the REU memory expansion — and it fires a *soft* r
 C64 while deliberately keeping any loaded cartridge in place, so the cartridge re-launches
 automatically. Different settings, different responses, all keyed off the group id you changed.
 
-Those seven callbacks are the whole contract between a normal core and the Shell. Master them and
-you can make the framework's menu, browser, and mount flow behave exactly as your machine needs —
-without touching a line of the framework itself. To *do* anything inside a callback, though, you
-need the framework's library of ready-made routines. That is Part 6.
+## 5.6 `HANDLE_CORE_IO` — a slice of time on every pass
+
+The seven callbacks so far are all *reactive*: the Shell calls each one when a specific event
+happens — a menu draw, a file met in the browser, a mount, a boot, a selection. `HANDLE_CORE_IO`
+is different in kind. The Shell calls it on **every single iteration** of its work — both the main
+loop and every blocking wait loop (Part 4) — handing your core a small, regular slice of time to
+do background work of its own.
+
+**Contract.** In: nothing. Out: nothing — and, unusually, it must **preserve every register**, so
+it brackets its body with `SYSCALL(enter, 1)` / `SYSCALL(leave, 1)` (Part 6); it is interrupting
+Shell code mid-computation and must leave no trace. Three rules follow from *when* it runs:
+
+- It runs **constantly** — even while the menu, the browser, or a "press Space" screen is open —
+  so a background job keeps progressing no matter what the user is doing.
+- It must return **quickly**. This is cooperative multitasking: do at most a tiny, bounded slice
+  of work per call, then yield.
+- It may repoint the porthole (`M2M$RAMROM_DEV` and the window) if it needs a device, but must
+  save and restore the selection (`SAVE_DEVSEL` / `RESTORE_DEVSEL`, Part 6) so the Shell never
+  notices.
+
+What is it *for*? Anything your core must do continuously in the background that lives *outside*
+the framework's own virtual-drive machinery: a write-back cache for a storage device the framework
+does not manage, a periodic status poll, a hardware refresh. One practical note follows from that
+"every iteration" reach: `HANDLE_CORE_IO` can fire from the earliest boot-time wait loops — before
+`PREP_START` runs, when your RAM variables may still be undefined — so initialize any state it
+touches as early as possible (from `START_FIRMWARE`), not in `PREP_START`.
+
+This one callback is quietly the most powerful of the eight: a heartbeat that keeps ticking behind
+every screen is exactly what you need to build a capability the framework never shipped. The Amiga
+core uses it to give an emulated floppy a *writable* disk that saves back to the SD card in real
+time — the case study of Part 7, and the best demonstration of what `HANDLE_CORE_IO` makes
+possible.
+
+Those eight callbacks are the whole contract between a core and the Shell — seven reactive, one
+continuous. Master them and you can make the framework's menu, browser, mount flow, and background
+IO behave exactly as your machine needs, without touching a line of the framework itself. To *do*
+anything inside a callback, though, you need the framework's library of ready-made routines. That
+is Part 6.
 
 ---
 
@@ -1052,8 +1092,8 @@ in the auto-generated `M2M/QNICE/doc/monitor/doc.pdf`.
 | Misc | `SYSCALL(exit, 1)` | return to the Monitor | — |
 
 Two notes. `enter`/`leave` are a heavier alternative to `INCRB`/`DECRB` that also preserve
-`R8`–`R12` (useful when a routine must not disturb *any* register — the Amiga's per-iteration
-hook uses them). And QNICE has no CPU multiply/divide; the `MTH$…` calls drive the EAE
+`R8`–`R12` (useful when a routine must not disturb *any* register — the per-iteration
+`HANDLE_CORE_IO` callback uses them). And QNICE has no CPU multiply/divide; the `MTH$…` calls drive the EAE
 co-processor (Part 1) — `memcpy` is `MEM$MOVE`, a forward copy, so it is not safe for overlapping
 regions where the destination is above the source.
 
@@ -1157,15 +1197,13 @@ QNICE-domain analogue of what `vdrives.vhd` provides for a virtual drive. The fi
 watch that dirty bitmap and stream the changed tracks out to the SD file. Everything below is that
 firmware.
 
-## 7.3 The seam: `HANDLE_CORE_IO`, the eighth callback
+## 7.3 The seam: the `HANDLE_CORE_IO` heartbeat
 
-Recall the load-bearing fact from Part 4: the Shell's `HANDLE_IO` runs on every main-loop pass
-*and* inside every blocking wait loop. That is precisely the heartbeat a background task needs. So
-AExp adds an **eighth callback**, `HANDLE_CORE_IO`, and the framework calls it from inside
-`HANDLE_IO`. That is the *entire* framework change the feature requires — a single `RSUB` — and it
-is marked in the AExp source with an `M2M-UPSTREAM core-io-hook` tag, flagging it as a candidate
-to fold into the framework proper (it is on the V2.1.0 roadmap; treat "the current M2M" as
-including it). Its contract is simple and strict:
+The engine that follows is built on the `HANDLE_CORE_IO` callback from Part 5 (§5.6). It is worth
+recalling *why* that callback is the right foundation: the Shell calls it from inside `HANDLE_IO`,
+which runs on every main-loop pass *and* inside every blocking wait loop (Part 4). So the
+write-back keeps progressing even while the user sits in the menu or the browser — exactly the
+heartbeat a background task needs. Its contract is what makes it safe to build on:
 
 - It is called on every `HANDLE_IO` iteration — main loop and all wait loops — so it runs
   constantly, even while the menu or browser is open.
@@ -1304,10 +1342,11 @@ shape:
    changing under you (a swapped card); leave every register and selection as you found it.
 6. **Fail loudly** — a corrupted write is worse than a halt; call `FATAL`.
 
-Follow that and you can build capabilities the framework never imagined, without forking it — which
-is exactly how new framework features are born in the first place (Part 8's closing note returns to
-this). The Amiga's writable floppy started as core-side firmware driving Shell internals through
-one small hook; that hook is now on its way into the framework for everyone.
+Follow that and you can build capabilities the framework never imagined, without forking it. The
+Amiga's writable floppy is that recipe applied in earnest — the `HANDLE_CORE_IO` heartbeat, a
+snapshotted handle, cooperative chunking, and careful manners, composed into a feature that feels
+native to the Shell. And that is how the framework itself grows: a technique proven in one core
+becomes a capability every core can reuse (Part 8's closing note returns to this).
 
 ---
 
@@ -1411,8 +1450,8 @@ both go there, and both turn a mysterious hang into a one-line diagnosis.
 It is worth ending where Part 7 pointed. The most advanced things in M2M were not designed into
 the framework up front — they were built inside a real core, as core-side firmware driving the
 Shell's internals, and then, once proven on hardware, promoted into `M2M/` for everyone. The
-Amiga's writable floppy and its `HANDLE_CORE_IO` hook are travelling that road right now; the
-C64's cartridge and REU work travelled it before. When you learn to read and write this firmware,
+`HANDLE_CORE_IO` heartbeat that powers the Amiga's writable floppy arrived exactly this way; the
+C64's cartridge and REU work travelled the same road before it. When you learn to read and write this firmware,
 you are not just configuring a menu — you are joining the loop by which the framework itself
 improves. Your core's clever hack is tomorrow's framework feature.
 
