@@ -1,5 +1,4 @@
-The MEGA65 has no ARM processor and runs no Linux. That single fact is the reason this
-article exists.
+The MEGA65 has no ARM processor and runs no Linux. 
 
 On a MiSTer, the FPGA holds only the emulated machine; everything *around* it — the
 on-screen menu, the file browser, mounting a disk image, loading a cartridge, saving your
