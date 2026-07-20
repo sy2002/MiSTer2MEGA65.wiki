@@ -429,7 +429,7 @@ canonical example of all of them:
 ### 1.2.4 QNICE, Monitor, firmware, Shell - who is the "ARM" here
 
 M2M replaces MiSTer's ARM/Linux co-processor with **QNICE**, a 16-bit softcore CPU
-(M2M/vhdl/QNICE/) running at 50 MHz with its own RAM and ROM inside the FPGA. Three
+(M2M/vhdl/QNICE/) running at 50 MHz with its own RAM and ROM inside the FPGA (the [[QNICE and the Shell ROM (m2m-rom.asm)]] page is the dedicated reference for this subsystem). Three
 distinct software layers run on it, and the terminology matters when you read M2M
 documentation:
 
@@ -564,7 +564,7 @@ core's `hps_io` instantiation and tick off every connected port against this tab
 | `sys.sdc` / `<core>.sdc` timing constraints | `M2M/MEGA65-RX.xdc` + `M2M/common.xdc` (framework) and `CORE/CORE.xdc` (yours) | translate core-specific SDC content to XDC; add CDC constraints |
 | `RTC[64:0]` from Linux | `main_rtc_i : in std_logic_vector(64 downto 0)` from the framework RTC wrapper (same MSM6242B-style layout) | wire it through if the core uses it |
 | joysticks/paddles via hps_io | framework-debounced MEGA65 joystick ports + paddle ADC, delivered into `main.vhd` | wire and (optionally) offer swap via OSM |
-| `Main_MiSTer` menu/browser on Linux | QNICE Shell + your `m2m-rom.asm` callbacks | `config.vhd` + assembly callbacks |
+| `Main_MiSTer` menu/browser on Linux | QNICE Shell (see [[QNICE and the Shell ROM (m2m-rom.asm)]]) + your `m2m-rom.asm` callbacks | `config.vhd` + assembly callbacks |
 
 The subsections add the detail you need to actually do each row.
 
@@ -725,7 +725,7 @@ menu is open).
 In MiSTer, `emu` sends video through `sys/`'s `video_mixer` (scandoubler, scanline
 effects, gamma), `video_freak` (crop/scale tricks) and finally the ascal scaler in
 `sys_top` for HDMI. In M2M, the entire chain after the raw retro signal is the
-framework's `av_pipeline` (framework.vhd:864), and the contract is: **you deliver
+framework's `av_pipeline` (framework.vhd:864; the whole chain is walked on the [[Video Pipeline]] page), and the contract is: **you deliver
 the unprocessed retro video plus a pixel clock enable; everything downstream is
 framework business.** From `main.vhd` you output (C64MEGA65 mega65.vhd:91-101):
 
@@ -795,7 +795,7 @@ the whole hardware contract. Match MiSTer's conditioning in two places:
 ### 1.3.7 Quartus pll -> clk.vhd MMCM
 
 MiSTer's `pll` (an Intel IP instantiation under `rtl/pll/`) becomes your handwritten
-`CORE/vhdl/clk.vhd` using Xilinx `MMCME2_ADV` primitives. The C64 version
+`CORE/vhdl/clk.vhd` using Xilinx `MMCME2_ADV` primitives. (For the FPGA-clocking concepts behind this - PLLs, MMCMs and clock enables - see the wiki's [[Clocking and Clock Domain Crossing]] article.) The C64 version
 (C64MEGA65 CORE/vhdl/clk.vhd) is the reference for every technique you may need:
 exact-frequency synthesis from the 100 MHz input (header math at clk.vhd:1-41),
 cascaded MMCMs when one stage cannot hit the target frequency within VCO limits
@@ -929,7 +929,7 @@ HDD sector buffer is not small in tiles.
 
 ### 1.4.3 HyperRAM: 8 MB, 100 MHz, Avalon, shared
 
-The board's 8 MB HyperRAM is M2M's replacement for MiSTer's bulk memory, with
+The board's 8 MB HyperRAM is M2M's replacement for MiSTer's bulk memory (if the technology is new to you, [[HyperRAM for Beginners]] is the gentle introduction), with
 three caveats that must be in your head at architecture time:
 
 * **Interface**: a 16-bit Avalon MM bus in the 100 MHz `hr_clk` domain
@@ -938,7 +938,7 @@ three caveats that must be in your head at architecture time:
   `MEGA65_Core` (C64MEGA65 mega65.vhd:75-83) and must CDC its own requests into
   the hr domain (the framework provides `avm_fifo` and the C64 REU shows the
   full pattern: CDC FIFO + `avm_cache` + width converters,
-  C64MEGA65 main.vhd:1594 onward).
+  C64MEGA65 main.vhd:1594 onward; see the [[HyperRAM FIFO and Caching Strategies]] page).
 * **Latency**: the HyperRAM device plus controller costs on the order of 5 cycles
   per random read at 100 MHz, and the mandatory clock domain crossing adds
   roughly 4 more - budget **~9 cycles at 100 MHz (~90 ns) per random access**
@@ -1414,7 +1414,7 @@ This is drift-free over time (the accumulator never loses the remainder), produc
 
 `CORE/vhdl/main.vhd` is the heart of the port: "Wrapper for the MiSTer core that runs exclusively in the core's clock domain" (C64MEGA65 CORE/vhdl/main.vhd:1-8). It is the M2M replacement for MiSTer's `emu` module - but where `emu` talks to the HPS, main.vhd talks to the M2M framework through a fixed port contract, and where `emu` lives in a soup of clocks, main.vhd contains ONLY logic clocked by `clk_main_i`. Everything that needs another domain (QNICE-facing memories, HyperRAM, the AV pipeline) lives in `mega65.vhd` or the framework. Keep this invariant sacred; it is what makes the port constrainable.
 
-**S56 - Internalize the role split.** main.vhd instantiates the actual machine (the modules you kept in Phase 2) plus your adapters: keyboard.vhd, clock-enable generators, reset logic, audio/video output shaping. It does NOT instantiate: scandoubler/video_mixer/ascal (framework, driven from mega65.vhd), OSD (QNICE), SD card (QNICE + vdrives), HyperRAM (mega65.vhd). If you find yourself wanting a second clock inside main.vhd, you are about to make a mistake - push that logic up to mega65.vhd where the framework's CDC helpers live (see section 2.6).
+**S56 - Internalize the role split.** main.vhd instantiates the actual machine (the modules you kept in Phase 2) plus your adapters: keyboard.vhd, clock-enable generators, reset logic, audio/video output shaping. It does NOT instantiate: scandoubler/video_mixer/ascal (framework, driven from mega65.vhd - see the [[Video Pipeline]] page), OSD (QNICE), SD card (QNICE + vdrives), HyperRAM (mega65.vhd). If you find yourself wanting a second clock inside main.vhd, you are about to make a mistake - push that logic up to mega65.vhd where the framework's CDC helpers live (see section 2.6).
 
 **S57 - Use the emu module as your wiring oracle.** Open the MiSTer core's top `.sv` (`c64.sv`, `Minimig.sv`, ...) side by side with your empty main.vhd and replicate, signal by signal, what `emu` does around the machine instantiation: every tie-off, every inversion, every glue process (pixel-CE generation, audio mixing, reset stretching). You are not porting that code - you are re-expressing its *intent* with M2M sources on the other end. Three reading rules: (1) trace every `status[n]` bit from the `CONF_STR` to its consumer - these become OSM menu inputs (section 2.7); (2) trace every `.*` wildcard connection explicitly - print the module's port list and match by name, because wildcards hide tie-offs; (3) note every place `emu` *inverts or reshapes* a signal between core and `sys/` - you must replicate those (the video sync polarity trap of S64 comes from exactly here). Document the resulting contract before coding; the Amiga port wrote a full port-by-port table (direction, width, active level, "connect to") for minimig before wiring anything, and main.vhd's header points to it (Amiga port, CORE/vhdl/main.vhd:10).
 
@@ -1496,13 +1496,13 @@ The CDC between the domains is *by construction*: port A is clocked by `main_clk
 
 **S76 - Build-time ROMs: preload from .hex, with paths relative to the synthesis run.** For ROMs that never change (character generators, drive ROMs, boot ROMs you are licensed to embed), use `ROM_PRELOAD => true, ROM_FILE => "<path>", ROM_FILE_HEX => true` and commit a plain-hex conversion of the ROM (one byte per line for 8-bit memories; conversion recipes in Part III, section G). The path gotcha: Vivado resolves relative paths from the *synthesis run directory* (`CORE/CORE-R6.runs/synth_1` or similar), NOT from the source file. Hence the C64 convention of prefixing `../../` to climb back to `CORE/` and then into the submodule: `.INITFILE("../../C64_MiSTerMEGA65/rtl/iec_drive/c1541_rom.mif.hex")` (C64MEGA65 CORE/C64_MiSTerMEGA65/rtl/iec_drive/c1541_multi.sv:183). **TRAP:** a wrong path is not an error - Vivado happily synthesizes an all-zero ROM and you chase a "dead CPU" on hardware. Check the synthesis log for the file actually being read. Note also what NOT to preload: ROMs the user must supply (Kickstart!) are loaded at runtime by QNICE (section 2.7, S86) into a RAM-shaped `dualport_2clk_ram` without preload; simulation testbenches can still preload the same entity for speed. Hybrid pattern: when a free replacement ROM exists (open-source GB boot ROM, AROS), preload it via `ROM_PRELOAD` and declare the same device as a `C_CRTROMTYPE_OPTIONAL` auto-load - users with the original ROM on SD get it loaded over the preload at startup; users without it still get a working core.
 
-**S77 - HyperRAM for big or slow data: the hr_core Avalon master.** Anything too big for BRAM (REU expansion memory, cartridge images, large track buffers) goes to the 8 MB HyperRAM. Your access point is the `hr_core_*` port group that mega65.vhd exposes upward into the framework: a 16-bit Avalon-MM master with burst support, clocked at `hr_clk` = 100 MHz (`hr_core_write/read/address/writedata/byteenable/burstcount/readdata/readdatavalid/waitrequest`, C64MEGA65 CORE/vhdl/mega65.vhd:75-83). Inside the framework this master is arbitrated against the OTHER HyperRAM clients - the ascaler's frame buffers and QNICE - by `avm_arbit_general` (M2M/vhdl/framework.vhd:684-699: `hr_dig_* & hr_core_* & hr_qnice_*`). Consequences: you do not own the HyperRAM, you share it; your worst-case latency includes the scaler's bursts, so design client logic latency-tolerant (honor `waitrequest`, use `readdatavalid`, never assume fixed timing). Addresses are 16-bit-word addresses; partition the 8 MB via `C_HMAP_*` constants in globals.vhd, following the C64 layout: `C_HMAP_M2M = x"0000"` (first 4 MB reserved for the framework/ascal), then your regions, e.g. `C_HMAP_CRT = x"0200"`, `C_HMAP_REU = x"03BF"`, with `C_HMAP_SIZE = x"0400"` marking the 8 MB top and the final 8 kB kept as a burst guard (C64MEGA65 CORE/vhdl/globals.vhd:97-100). **RULE:** never allocate below the M2M region; the ascaler will overwrite you.
+**S77 - HyperRAM for big or slow data: the hr_core Avalon master.** Anything too big for BRAM (REU expansion memory, cartridge images, large track buffers) goes to the 8 MB HyperRAM (new to the part? read [[HyperRAM for Beginners]] first). Your access point is the `hr_core_*` port group that mega65.vhd exposes upward into the framework: a 16-bit Avalon-MM master with burst support, clocked at `hr_clk` = 100 MHz (`hr_core_write/read/address/writedata/byteenable/burstcount/readdata/readdatavalid/waitrequest`, C64MEGA65 CORE/vhdl/mega65.vhd:75-83). Inside the framework this master is arbitrated against the OTHER HyperRAM clients - the ascaler's frame buffers and QNICE - by `avm_arbit_general` (M2M/vhdl/framework.vhd:684-699: `hr_dig_* & hr_core_* & hr_qnice_*`). Consequences: you do not own the HyperRAM, you share it; your worst-case latency includes the scaler's bursts, so design client logic latency-tolerant (honor `waitrequest`, use `readdatavalid`, never assume fixed timing). Addresses are 16-bit-word addresses; partition the 8 MB via `C_HMAP_*` constants in globals.vhd, following the C64 layout: `C_HMAP_M2M = x"0000"` (first 4 MB reserved for the framework/ascal), then your regions, e.g. `C_HMAP_CRT = x"0200"`, `C_HMAP_REU = x"03BF"`, with `C_HMAP_SIZE = x"0400"` marking the 8 MB top and the final 8 kB kept as a burst guard (C64MEGA65 CORE/vhdl/globals.vhd:97-100). **RULE:** never allocate below the M2M region; the ascaler will overwrite you.
 
-**S78 - Bridge your core to hr_clk with the avm_fifo + avm_cache pattern.** Your core-side client runs at `clk_main`; the HyperRAM at 100 MHz. The C64's REU chain is the canonical three-stage recipe, documented in-source (C64MEGA65 CORE/vhdl/main.vhd:1592-1599): (1) a protocol adapter turning the core's native memory interface into Avalon-MM (`reu_mapper`, main.vhd:1601, with `G_BASE_ADDRESS` placing it in the C_HMAP region); (2) `avm_cache` in the CORE clock domain to coalesce and prefetch so that sequential accesses do not each pay the full HyperRAM+arbiter latency (main.vhd:1625, `G_CACHE_SIZE => 8`); (3) `avm_fifo` doing the actual CDC from `main_clk` to `hr_clk` via `xpm_fifo_axis` (instantiated in mega65.vhd: `main2hr_avm_fifo`, C64MEGA65 CORE/vhdl/mega65.vhd:1052-1084, `s_clk_i => main_clk_o, m_clk_i => hr_clk_i`). All blocks are stock M2M (`M2M/vhdl/memory/avm_fifo.vhd`, `avm_cache.vhd`). If you have several HyperRAM clients of your own (the C64: REU + CRT cacher), merge them with your own `avm_arbit` instance in mega65.vhd before driving `hr_core_*` (C64MEGA65 CORE/vhdl/mega65.vhd:453-489). **TRAP:** put the cache on the CORE side of the FIFO (cache hits must not cross the CDC), and put nothing combinational between the FIFO and `hr_core_*` - the framework arbiter assumes registered Avalon behavior.
+**S78 - Bridge your core to hr_clk with the avm_fifo + avm_cache pattern.** Your core-side client runs at `clk_main`; the HyperRAM at 100 MHz. The C64's REU chain is the canonical three-stage recipe (walked in depth on the [[HyperRAM FIFO and Caching Strategies]] page), documented in-source (C64MEGA65 CORE/vhdl/main.vhd:1592-1599): (1) a protocol adapter turning the core's native memory interface into Avalon-MM (`reu_mapper`, main.vhd:1601, with `G_BASE_ADDRESS` placing it in the C_HMAP region); (2) `avm_cache` in the CORE clock domain to coalesce and prefetch so that sequential accesses do not each pay the full HyperRAM+arbiter latency (main.vhd:1625, `G_CACHE_SIZE => 8`); (3) `avm_fifo` doing the actual CDC from `main_clk` to `hr_clk` via `xpm_fifo_axis` (instantiated in mega65.vhd: `main2hr_avm_fifo`, C64MEGA65 CORE/vhdl/mega65.vhd:1052-1084, `s_clk_i => main_clk_o, m_clk_i => hr_clk_i`). All blocks are stock M2M (`M2M/vhdl/memory/avm_fifo.vhd`, `avm_cache.vhd`). If you have several HyperRAM clients of your own (the C64: REU + CRT cacher), merge them with your own `avm_arbit` instance in mega65.vhd before driving `hr_core_*` (C64MEGA65 CORE/vhdl/mega65.vhd:453-489). **TRAP:** put the cache on the CORE side of the FIFO (cache hits must not cross the CDC), and put nothing combinational between the FIFO and `hr_core_*` - the framework arbiter assumes registered Avalon behavior.
 
 ## 2.7 Phase 7 - Replace the HPS services
 
-On MiSTer, the ARM-side Linux (HPS) provides the OSD menu, ROM/file loading, disk-image mounting, configuration persistence, and core configuration. M2M replaces all of it with the QNICE service CPU running the Shell firmware, configured almost entirely through two VHDL files: `config.vhd` (everything the user sees) and `globals.vhd` (everything the hardware needs to know), plus the device-decode process in `mega65.vhd` and, where needed, a few assembler callbacks in `CORE/m2m-rom/m2m-rom.asm`. This phase replaces each `hps_io`/`CONF_STR` service one by one. Work with the C64 files open in a second window; they exercise every mechanism described here.
+On MiSTer, the ARM-side Linux (HPS) provides the OSD menu, ROM/file loading, disk-image mounting, configuration persistence, and core configuration. M2M replaces all of it with the QNICE service CPU running the Shell firmware (see [[QNICE and the Shell ROM (m2m-rom.asm)]]), configured almost entirely through two VHDL files: `config.vhd` (everything the user sees) and `globals.vhd` (everything the hardware needs to know), plus the device-decode process in `mega65.vhd` and, where needed, a few assembler callbacks in `CORE/m2m-rom/m2m-rom.asm`. This phase replaces each `hps_io`/`CONF_STR` service one by one. Work with the C64 files open in a second window; they exercise every mechanism described here.
 
 **S79 - config.vhd: build the OSM menu (OPTM_SIZE / OPTM_ITEMS / OPTM_GROUPS).** The menu is defined by three constants that MUST stay consistent (C64MEGA65 CORE/vhdl/config.vhd:370-386):
 
@@ -1550,7 +1550,7 @@ The general settings (selector x"0110") in the same file - each documented in de
 
 **S84 - Audio filter constants: copy from sys_top, and mind the template typo.** The framework's audio post-processing (the same IIR filter chain MiSTer uses) is parameterized by `audio_flt_rate, audio_cx, audio_cx0/1/2, audio_cy0/1/2, audio_att, audio_mix` in globals.vhd (C64MEGA65 CORE/vhdl/globals.vhd:191-200). Source of truth: the `sys_top.v` of the MiSTer core you are porting - copy its default filter coefficients. **TRAP:** the M2M template (and the C64 port) carry `audio_cx1 = 2`, but MiSTer's sys_top default is `cx1 = 3` (the binomial 1,3,3,1 low-pass); the Amiga port spotted and fixed this, documenting it as an apparent template typo (Amiga port, CORE/vhdl/globals.vhd:162-170: "cx1=3 per MiSTer sys_top (binomial 1,3,3,1); the M2M template and C64MEGA65 carry cx1=2, which appears to be a template typo"). Verify against YOUR core's sys_top rather than trusting either template.
 
-**S85 - mega65.vhd: the core_specific_devices process.** Every QNICE-addressable device you declared in S83 must be decoded in exactly one place: the `core_specific_devices` process in mega65.vhd. The pattern is fixed (C64MEGA65 CORE/vhdl/mega65.vhd:805-881; Amiga port, CORE/vhdl/mega65.vhd:553-575):
+**S85 - mega65.vhd: the core_specific_devices process.** Every QNICE-addressable device you declared in S83 must be decoded in exactly one place: the `core_specific_devices` process in mega65.vhd (the [[Devices]] reference catalogs every framework and core device). The pattern is fixed (C64MEGA65 CORE/vhdl/mega65.vhd:805-881; Amiga port, CORE/vhdl/mega65.vhd:553-575):
 
 ```vhdl
 core_specific_devices : process(all)
@@ -3607,7 +3607,7 @@ A second 256-bit vector, free of any Shell semantics, flows QNICE -> core: `qnic
 
 ### 3.I.6 Video pipeline knobs
 
-`mega65.vhd` drives a set of QNICE-domain configuration outputs into the framework's AV pipeline. The complete list with semantics and safe defaults, verified against (Amiga port) `CORE/vhdl/mega65.vhd:51-62` (ports) and `:499-538` (assignments; the Amiga values shown are a sane minimal configuration):
+`mega65.vhd` drives a set of QNICE-domain configuration outputs into the framework's AV pipeline (the [[Video Pipeline]] page is the concept companion to this knob reference). The complete list with semantics and safe defaults, verified against (Amiga port) `CORE/vhdl/mega65.vhd:51-62` (ports) and `:499-538` (assignments; the Amiga values shown are a sane minimal configuration):
 
 | Signal | Meaning | Default / note |
 |---|---|---|
@@ -3631,7 +3631,7 @@ The `audio_*` constants in globals.vhd parameterize the framework's port of MiST
 
 ### 3.I.8 HyperRAM (Avalon MM)
 
-The core gets a 16-bit Avalon Memory-Mapped master into the 8 MB HyperRAM, exposed in `mega65.vhd`'s HyperRAM clock domain section ((Amiga port) mega65.vhd:86-98): `hr_core_write_o`, `hr_core_read_o`, `hr_core_address_o(31:0)` (word address), `hr_core_writedata_o(15:0)`, `hr_core_byteenable_o(1:0)`, `hr_core_burstcount_o(7:0)`, and back `hr_core_readdata_i`, `hr_core_readdatavalid_i`, `hr_core_waitrequest_i`. Standard Avalon rules: hold a request while `waitrequest` is high; read data arrives on `readdatavalid` strobes (burstcount of them per read request). Everything you drive here must be synchronous to `hr_clk_i` - crossing from the core clock into the HyperRAM domain is your job (the C64 uses a `cdc_slow`-style handshake plus an Avalon FIFO stack for its REU).
+The core gets a 16-bit Avalon Memory-Mapped master into the 8 MB HyperRAM (the [[HyperRAM for Beginners]] page explains the underlying part and its Avalon interface), exposed in `mega65.vhd`'s HyperRAM clock domain section ((Amiga port) mega65.vhd:86-98): `hr_core_write_o`, `hr_core_read_o`, `hr_core_address_o(31:0)` (word address), `hr_core_writedata_o(15:0)`, `hr_core_byteenable_o(1:0)`, `hr_core_burstcount_o(7:0)`, and back `hr_core_readdata_i`, `hr_core_readdatavalid_i`, `hr_core_waitrequest_i`. Standard Avalon rules: hold a request while `waitrequest` is high; read data arrives on `readdatavalid` strobes (burstcount of them per read request). Everything you drive here must be synchronous to `hr_clk_i` - crossing from the core clock into the HyperRAM domain is your job (the C64 uses a `cdc_slow`-style handshake plus an Avalon FIFO stack for its REU; the [[HyperRAM FIFO and Caching Strategies]] page is the deep dive).
 
 - **Arbitration:** your master is one of three inputs to the framework's round-robin arbiter `avm_arbit_general` (M2M `vhdl/framework.vhd:684-695`: digital/ascal, core, QNICE) - you share bandwidth with the HDMI scaler's framebuffer traffic, so expect waitrequest under load and design for latency.
 - **Address map:** partition HyperRAM via the `C_HMAP_*` constants in globals.vhd, in units of one 4k-word window (4096 16-bit words = 8 KB). `C_HMAP_M2M = x"0000"` reserves the first 4 MB (windows 0x000-0x1FF) for the framework - never touch it; the core's space starts at `x"0200"` (C64MEGA65 globals.vhd:97-100, which also documents the total `C_HMAP_SIZE = x"0400"` = 8 MB with the final 8 KB kept as a burst guard). Usage example: C64 turns a window constant into a byte/word base address as `C_HMAP_CRT(9 downto 0) & X"000"` (C64 mega65.vhd:1001) and `X"0" & C_HMAP_REU & X"000"` (C64 main.vhd:1602).
@@ -3767,7 +3767,8 @@ You synthesized successfully, programmed the FPGA, and the screen is black.
 This chapter is the structured diagnosis path for that moment. Work it top
 to bottom; each stage isolates one layer of the stack (board -> framework ->
 video pipeline -> core), and each branch names the concrete signal or file
-to check.
+to check. (When the missing layer is the video path, the [[Video Pipeline]] page is
+the end-to-end companion to this tree.)
 
 **RULE:** Connect the serial console BEFORE you start guessing. Almost every
 branch of this tree is decided by what the M2M firmware prints over UART,
@@ -3886,7 +3887,7 @@ Interpret it like this:
 
 Three suspects, in order of likelihood:
 
-1. **The core's MMCM never locks.** Your CORE/vhdl/clk.vhd derives the
+1. **The core's MMCM never locks.** (MMCM locking and VCO-range basics are covered in the wiki's [[Clocking and Clock Domain Crossing]] article.) Your CORE/vhdl/clk.vhd derives the
    core's reset from the MMCM/PLL `LOCKED` outputs. In the C64 port the
    pattern is (C64MEGA65 CORE/vhdl/clk.vhd:219-229):
 
@@ -4031,7 +4032,7 @@ implemented in M2M/rom/coreinfo.asm:230 ff., called from the menu code at
 M2M/rom/options.asm:135 and :188; strings at M2M/rom/strings.asm:69-78):
 `OSM heap utilization:` followed by `MENU_HEAP_SIZE`, `Free menu heap
 space` (or `FATAL overflow of menu heap`), `OPTM_HEAP_SIZE`, `Free OPTM
-heap space`, plus a general QNICE memory summary. Watch this whenever you
+heap space`, plus a general QNICE memory summary (the layout it reports is the [[Shell memory layout]]). Watch this whenever you
 grow the menu in config.vhd: it tells you how close you are to the next
 fatal error before it happens.
 

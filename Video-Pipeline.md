@@ -749,20 +749,37 @@ both copies at once). Two facts about it will matter later:
 The rendering internals are the [[On‐Screen‐Menu (OSM)]] article's job; for the video pipeline it
 is enough to know the menu is composited late in each path, at that path's resolution.
 
-## 3.6 The picture the framework measures back — the "core info" screen
+## 3.6 The picture the framework measures back — on the serial debug console
 
 Finally, the pipeline does not only push pixels forward; it also *measures* the stream you feed
 it and reports the numbers back to the Shell. A small module, `video_counters.vhd`, watches your
 core's sync and blank signals and reconstructs the full raster anatomy from §1.2 — visible width
 and height, each porch, each sync-pulse width — purely by timestamping the edges. A one-pulse-
 per-second strobe lets it count horizontal sync pulses per second, giving the horizontal
-frequency; from that and the raster totals the firmware derives the vertical refresh rate and
-even the effective pixel clock, and shows them on the Shell's "core info" screen.
+frequency; from that and the raster totals the firmware derives the vertical refresh rate and even
+the effective pixel/dot clock.
 
-This is a debugging gift. When you bring up a new core and the picture is wrong, the core-info
-screen tells you *exactly* what raster the framework thinks you are producing — is it 720 wide or
-360, is the refresh 50 Hz or 25, is the pixel clock what you expected — without a logic analyzer.
-It reads the signal at the same boundary the pipeline does, so it sees what the pipeline sees.
+Where do you *see* these numbers? The M2M framework has a built-in **QNICE debug console** — a
+plain serial terminal — and the Shell *logs* the measurements to it. You do not have to do
+anything clever to read them: connect a serial terminal to the MEGA65 (115,200 baud, 8-N-1, no
+flow control) and leave it attached while the core boots. A couple of seconds after the core
+starts — the framework deliberately waits for the frequency measurement to settle first — the
+Shell prints the core's name and its detected video geometry: the resolution, the vertical refresh
+rate, and the effective pixel clock, exactly the values `video_counters` measured. It is a running
+log, so you simply watch it scroll past; no keypress is needed to make it appear. Keep the terminal
+connected during bring-up and a wealth of diagnostic information streams by for free.
+
+That console is far more than a video read-out. Holding **Run/Stop + Cursor Up** and then pressing
+**Help** on the MEGA65 keyboard drops you into the interactive QNICE Monitor (the `QMON>` prompt),
+from which you can read and modify RAM, ROM, and device registers live — including the framework's
+SysInfo registers behind these very measurements. The full walkthrough — wiring, terminal settings,
+and the monitor commands — is the "Understanding the QNICE debug console" section of the
+[["Hello World" Tutorial|3. "Hello World" Tutorial]].
+
+This is a debugging gift. When you bring up a new core and the picture is wrong, the console tells
+you *exactly* what raster the framework thinks you are producing — is it 720 wide or 360, is the
+refresh 50 Hz or 25, is the pixel clock what you expected — without a logic analyzer. It reads the
+signal at the same boundary the pipeline does, so it sees what the pipeline sees.
 
 With the map in hand, we can now walk each path in detail. The analog path first, because it is
 the simpler of the two and it introduces the scandoubler that everything else refers back to.
@@ -1192,7 +1209,8 @@ A few facts about how M2M uses it are enough for a porter:
 
 - **It autodetects your input size.** You do not tell the scaler how big your picture is; it measures
   the active region for itself and reports the detected width and height back to the firmware (those
-  are the numbers you see next to the raw raster measurements on the core-info screen from §3.6). This
+  are the numbers you see beside the raw raster measurements the Shell logs to the serial debug
+  console (§3.6)). This
   matters because retro cores have variable, ragged active regions; autodetection is the sane default.
 
 - **The frame buffer lives in HyperRAM — one frame of it.** The scaler writes over a wide (128-bit)
@@ -1490,8 +1508,8 @@ Distilling the whole article into the order you actually do things:
 6. **Decide on the hard features.** For a tear-free HDMI picture, implement **flicker-free** with a
    dual-speed clock that brackets the HDMI rate on the correct side (§5.5). For an interlaced machine,
    drive `video_fl_o` (§5.3). For a fixed panel, mind the overlay-CE phase-lock (§4.4).
-7. **Verify on the core-info screen.** Confirm the framework measures the raster, refresh, and pixel
-   clock you expect before chasing anything harder (§3.6).
+7. **Watch the serial debug console.** Confirm the framework measures and logs the raster, refresh,
+   and pixel clock you expect before chasing anything harder (§3.6).
 
 Steps 1–5 get a picture on both connectors; step 6 is what makes it *good*; step 7 is how you check your
 work without a logic analyzer.
