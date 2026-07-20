@@ -214,12 +214,12 @@ each field carrying half the lines.
 ```
    progressive               interlaced (two fields, woven)
 
-   line 1  ───────           field A:  line 1  ───────
-   line 2  ───────           field B:    line 2  ┈┈┈┈┈┈┈
-   line 3  ───────           field A:  line 3  ───────
-   line 4  ───────           field B:    line 4  ┈┈┈┈┈┈┈
-   (every line, one pass)    (odd lines; then even lines, shifted
-                              down half a line to fall in the gaps)
+   line 1  ───────           line 1  ───────  field A (odd)
+   line 2  ───────           line 2  ┈┈┈┈┈┈┈  field B (even)
+   line 3  ───────           line 3  ───────  field A (odd)
+   line 4  ───────           line 4  ┈┈┈┈┈┈┈  field B (even)
+   (every line, one pass)    (fields A and B interleave; field B's
+                             even lines fall in the gaps, half a line lower)
 ```
 
 The Commodore 64 and a standard Game Boy are progressive. The **Amiga** is the interesting
@@ -699,6 +699,7 @@ your core; the framework consumes them. This table is the control panel of the w
 | `qnice_retro15kHz_o` | analog | 1 = the output is a raw 15 kHz signal (adjusts the overlay) |
 | `qnice_csync_o` | analog | 1 = emit composite sync (for SCART) instead of separate H/V |
 | `qnice_zoom_crop_o` | digital | 1 = crop the border and zoom the picture to fill the frame |
+| `qnice_hdmi_view_size_o` | digital | 2-bit: selects one of four cropped-view *sizes* (slots in `HDMI_VIEW`); ignored while uncropped (§5.1) |
 | `qnice_ascal_mode_o` | digital | Scaler filter: nearest / bilinear / sharp / bicubic |
 | `qnice_ascal_polyphase_o` | digital | 1 = use polyphase filters (overrides the above) |
 | `qnice_ascal_triplebuf_o` | digital | Scaler triple-buffering (leave off) |
@@ -1135,9 +1136,10 @@ moves or resamples anything; it only *adds* blanking, which is why it can only z
 There is a sharp gotcha here, and it is a recurring theme of this framework: **the crop window is
 hardcoded to a 320×200 picture** — the Commodore 64's native active area — with fixed margins. For
 the C64 core the window fits perfectly. For any other core it is wrong unless you edit the constants:
-the Game Boy core, for instance, uses zoom specifically to strip its black Super Game Boy border, and
-it gets a razor-sharp 5× integer scaling of the 160×144 image at 720p precisely because it tuned the
-crop for its own geometry.
+the Game Boy core, for instance, tunes the crop to strip its black Super Game Boy border, exposing the
+bare 160×144 LCD image. What *size* that stripped image then becomes on the HDMI screen is a separate,
+output-side choice — and one the Game Boy hands to the user, which is the subject of "Sizing the cropped
+view" below.
 
 ### Fitting the output (aspect ratio in the HDMI frame)
 
@@ -1177,9 +1179,10 @@ Two engineering details are worth knowing. First, **every rectangle is computed 
 (synthesis) time** — the framework builds a small table of one rectangle per HDMI mode, for each
 view, as VHDL constants, and the only runtime hardware is a mux that picks the rectangle for the
 current mode and zoom bit; no division happens on the fly. Second, the stock value
-**`C_HDMI_VIEW_LEGACY`** is `{UNCROPPED => LEGACY, CROPPED => FULL_FRAME}` — the old behavior exactly
-(the normal view keeps the historical placement; zoom fills the frame) — so a core that sets nothing
-is completely unaffected. It is the same non-breaking-default discipline as the sync reshaper and the
+**`C_HDMI_VIEW_LEGACY`** is `{UNCROPPED => LEGACY, CROPPED => FULL_FRAME, CROPPED_SIZES => all full}` —
+the old behavior exactly (the normal view keeps the historical placement; zoom fills the frame; and the
+cropped view offers a single, full size — the next part) — so a core that sets nothing is completely
+unaffected. It is the same non-breaking-default discipline as the sync reshaper and the
 interlace flag.
 
 Configuring it is one line. To keep the normal view as-is but present, say, a cropped **10:9** picture:
@@ -1196,6 +1199,86 @@ Configuring it is one line. To keep the normal view as-is but present, say, a cr
 So the two mechanisms sit at opposite ends of the scaler: `crop.vhd` shrinks *what goes in*, and the
 `HDMI_VIEW` fit shapes *what comes out*. Together they let a core say, precisely, "show this part of
 my picture, at this physical shape, in both the normal and the zoomed view."
+
+### Sizing the cropped view — the Game Boy's handheld sizes
+
+Fitting the output chose the cropped view's *shape*. One last knob chooses its *size*, and it is the only
+fit decision a core makes at **runtime**, from a menu, rather than as a compile-time constant.
+
+The motivation is the Game Boy's, and it is concrete. Its screen is a tiny 160×144 LCD; stretched to fill
+a 720p frame it becomes an 800×720 wall of chunky pixels — a technically razor-sharp 5× enlargement, but
+nothing like the small, self-contained picture the handheld actually showed. Some players want the
+faithful 10:9 LCD *shape* without the LCD *filling the television*. So the framework lets a core define
+several sizes of the cropped view and hand the choice to the user.
+
+**A size is a rational fraction of the fitted rectangle.** You give the framework a fraction —
+`make_hdmi_scale(numerator, denominator)`, each `1..255`, never greater than one — and it shrinks the
+rectangle that "Fitting the output" computed by that fraction and **re-centers** it in the frame. Both
+dimensions scale by the same fraction, so the *shape is preserved exactly*; only the picture's size, and
+the border around it, change. `C_HDMI_SCALE_FULL` is `1/1` — a deliberate short path that reproduces the
+fitted rectangle untouched. (A fraction that would round a tiny rectangle down to zero pixels is clamped
+back to one, because the scaler cannot draw nothing.)
+
+There are **four** size slots, held in the `CROPPED_SIZES` field of `HDMI_VIEW`, and the core selects one
+at runtime with a new 2-bit output, **`qnice_hdmi_view_size_o`**, whose binary value indexes slots 0–3.
+The selector steers **only the cropped view**; the uncropped view ignores it. You wire it to a menu group
+exactly as you wire any other AV-mode bit (§3.4).
+
+The Game Boy uses all of it to build a single "Aspect Ratio & Size" menu:
+
+```vhdl
+   -- gbc4mega65/globals.vhd:  TV-style 4:3 for the uncropped view, and three
+   -- sizes of the borderless 10:9 handheld picture for the cropped view.
+   constant HDMI_VIEW : hdmi_view_cfg_t :=
+      make_hdmi_view_cfg(
+         C_HDMI_FIT_4_3,               -- uncropped ("TV-style"): the full SGB canvas at 4:3
+         C_HDMI_FIT_10_9,              -- cropped  ("Handheld"):  the bare LCD at its true 10:9
+         (0 => C_HDMI_SCALE_FULL,      -- slot 0: Full   (1/1)
+          1 => make_hdmi_scale(9, 14), -- slot 1: Small  (the default)
+          2 => make_hdmi_scale(4, 5),  -- slot 2: Medium
+          3 => C_HDMI_SCALE_FULL));    -- slot 3: a safe full-size fallback
+```
+
+It raises `qnice_zoom_crop_o` (selecting the cropped view) for any of the three handheld items and lowers
+it for TV-style, and drives `qnice_hdmi_view_size_o` to the chosen slot. The three handheld sizes are
+concentric — the same 10:9 shape, centered in the frame, differing only in size:
+
+```
+   ┌────────────────────────────────────────────────┐ HDMI frame (schematic, not to scale)
+   │            ┌──────────────────────┐            │
+   │            │         Full         │            │
+   │            │  ┌────────────────┐  │            │
+   │            │  │     Medium     │  │            │
+   │            │  │  ┌──────────┐  │  │            │
+   │            │  │  │  Small   │  │  │            │
+   │            │  │  └──────────┘  │  │            │
+   │            │  └────────────────┘  │            │
+   │            └──────────────────────┘            │
+   └────────────────────────────────────────────────┘
+   TV-style (4:3) uses the UNCROPPED view instead — the full Super
+   Game Boy canvas — so this size selector does not apply to it.
+```
+
+At 720p the three land like this:
+
+| At 720p | Small (`9/14`, default) | Medium (`4/5`) | Full (`1/1`) |
+|---|---:|---:|---:|
+| output rectangle | 514×463 | 640×576 | 800×720 |
+| per Game-Boy pixel | ≈3.2× (soft) | exact **4×4** | exact **5×5** |
+
+The table hides a nice detail. `Full` is the 5× integer enlargement (`160×5 = 800`, `144×5 = 720`), and
+because `Medium` is `4/5` of `Full` it lands on an exact `4×` block — so both stay pixel-sharp. `Small`, at
+`9/14`, is deliberately *not* an integer multiple: it trades the crisp integer scaling for a smaller,
+handheld-sized picture, which is the whole reason it is the default. Choosing the fractions is choosing
+that trade-off — sharpness versus size.
+
+Two things keep the feature free for cores that ignore it, in the framework's usual way. The four size
+rectangles, like every fit rectangle, are **computed at elaboration (synthesis) time** — one table per
+slot — so the only runtime hardware is a mux that picks the slot. And when all four slots are
+`C_HDMI_SCALE_FULL` (which is exactly what `C_HDMI_VIEW_LEGACY` sets), the framework detects it and
+**omits the selector's clock-domain crossing and its mux altogether**, leaving behavior byte-identical to
+a framework without the feature — the same non-breaking-default rule as the sync reshaper (§4.5) and the
+interlace flag (§5.3).
 
 ## 5.2 ascal — the scaler that rebuilds the picture
 
@@ -1398,7 +1481,7 @@ falls on*:
    between them so its average lands on it. Which side is "native"
    depends on the machine:
 
-                         slower ◀─ HDMI rate ─▶ faster
+                     slower ◀─ HDMI rate ─▶ faster
    C64      (vs 50 Hz):  49.999 Hz │ 50.124 Hz   (native is ABOVE)
    Amiga    (vs 50 Hz):    native  │  twin        (native is BELOW)
    Game Boy (vs 60 Hz):    native  │  twin        (native is BELOW)
@@ -1459,7 +1542,7 @@ have read this far, this table should read as a summary, not a surprise.
 | Interlace weave | — | **yes** (`video_fl` → scaler) | — |
 | Sync reshaper (`VGA_STD_SYNC`) | — | — (uses runtime screen-centering) | **yes** (DMT 640×480@60) |
 | Flicker-free | yes — native **above** 50 Hz (twins 50.124 ↔ 49.999 Hz) | yes — native **below** 50 Hz (mapping inverted vs C64) | yes — native **below** 60 Hz; **both clocks switch in lockstep** |
-| Zoom / crop | fits its native 320×200 | screen-centering | strips the black border → 5× integer @ 720p |
+| Zoom / crop | fits its native 320×200 | screen-centering | strips the border → Small/Medium/Full 10:9 handheld sizes (Full = 5× integer) |
 
 Read down each column and you have that core's entire video design. Read across each row and you have a
 menu of how one decision can go. Three short syntheses:
@@ -1481,7 +1564,9 @@ a starting point, and a core with a specific need can build its own.
 **The Game Boy** is the "third kind of core," and it stresses the pipeline in ways the CRT machines never
 do. With no native video signal, it **fabricates a raster** and double-buffers a fixed panel into a stream.
 It is the real-world user of the **sync reshaper** (its scandoubled 512×448 output was being misread as
-consumer 480p). Its `video_ce_ovl` has to **phase-lock to the scandoubler** to avoid comb artifacts and
+consumer 480p), and the first user of **runtime cropped-view sizes** (§5.1) — three sizes of its faithful
+10:9 LCD picture, so the tiny panel need not be blown up to fill the screen. Its `video_ce_ovl` has to
+**phase-lock to the scandoubler** to avoid comb artifacts and
 sync jitter — the hardest overlay-CE case in any core. And its flicker-free has to switch *two* clocks in
 lockstep to protect its fixed 2:1 video-to-machine ratio. If you are porting anything that isn't a CRT
 machine — a handheld, an LCD console, an arcade board with an exotic scan — the Game Boy is your reference.
@@ -1499,7 +1584,8 @@ Distilling the whole article into the order you actually do things:
    resolution already fills the analog canvas (§2.5, §4.4).
 3. **Set the fixed facts in `globals.vhd`.** `VGA_DX`/`VGA_DY` (post-scandoubler size), `CORE_CLK_SPEED`
    (exact), audio coefficients; only if a monitor misreads your Standard mode, `VGA_STD_SYNC` (§4.5);
-   and, if you want a specific HDMI shape or a zoomed aspect, the `HDMI_VIEW` output fit (§5.1).
+   and, if you want a specific HDMI shape, a zoomed aspect, or runtime cropped-view sizes, the
+   `HDMI_VIEW` output fit (§5.1).
 4. **Wire the menu policy in `mega65.vhd`.** Drive the AV-mode outputs (§3.4) from menu bits: HDMI mode,
    the three analog modes, zoom, DVI, audio. Keep the `C_MENU_*` indices in sync with the menu.
 5. **Write the menu in `config.vhd`.** The HDMI-mode radio group and the analog-mode choice; set
