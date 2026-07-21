@@ -419,7 +419,7 @@ canonical example of all of them:
 | `CORE/vhdl/mega65.vhd` | Entity `MEGA65_Core`: your half of the framework contract. Hosts the QNICE-domain devices (vdrives, ROM loaders), the clock-domain crossings, and instantiates `clk.vhd` and `main.vhd`. The template version works out of the box; you extend it. |
 | `CORE/vhdl/main.vhd` | The machine wrapper, your re-implementation of `emu`'s glue role: instantiates the actual MiSTer core module(s) and adapts keyboard, video, audio, joysticks. Lives entirely in the core clock domain. |
 | `CORE/vhdl/clk.vhd` | Your MMCM(s) generating the core clock(s) - the replacement for `rtl/pll` (see 1.3.7). |
-| `CORE/vhdl/globals.vhd` | Core constants for the framework: `CORE_CLK_SPEED`, ROM/CRT load lists (`C_CRTROMS_AUTO`/`C_CRTROMS_MAN`), vdrive configuration (`C_VDNUM`, `C_VD_DEVICE`, `C_VD_BUFFER`), QNICE device IDs. |
+| `CORE/vhdl/globals.vhd` | Core constants for the framework: `CORE_CLK_SPEED`, ROM/CRT load lists (`C_CRTROMS_AUTO`/`C_CRTROMS_MAN`), vdrive configuration (`C_VDNUM`, `C_VD_DEVICE`, `C_VD_BUFFER`), QNICE device IDs (see the [[globals.vhd]] page). |
 | `CORE/vhdl/config.vhd` | The Shell configuration: OSM menu structure, welcome/help screens, file-browser defaults - M2M's CONF_STR equivalent (see 1.3.1; and the [[config.vhd Switches and Settings]] and [[Welcome and Help Screens]] pages). |
 | `CORE/vhdl/keyboard.vhd` | Core-specific keyboard mapping from M2M's key-number protocol to whatever the core wants (see 1.3.4). |
 | `CORE/m2m-rom/m2m-rom.asm` | The QNICE firmware build file: includes the framework firmware and your callback implementations (see 1.2.4). |
@@ -1538,7 +1538,7 @@ The general settings (selector x"0110") in the same file - each documented in de
 - `SAVE_SETTINGS : boolean` + `CFG_FILE : string` - OSM persistence on SD card (config.vhd:279-283 and 236). The mechanics are strict: the file must already exist and be EXACTLY OPTM_SIZE bytes long, else settings are not saved; a first byte of 0xFF means "use the OPTM_G_STDSEL defaults". Create the file with `M2M/tools/make_config.sh` and ship it with your release. **TRAP:** "If SAVE_SETTINGS is true and OPTM_SIZE changes: Make sure to re-generate and re-distribute the config file" (config.vhd:378-379) - a stale config file of the wrong length silently disables persistence, and one of the RIGHT length but from an older menu layout applies the wrong bits to the wrong lines. The C64 sidesteps the second failure mode by versioning the filename: `CFG_FILE := "/c64/c64mega65-" & CORE_VERSION` (config.vhd:236).
 - Also here: `VD_ANTI_THRASHING_DELAY` and `VD_ITERATION_SIZE` for virtual drives (S89).
 
-**S83 - globals.vhd: the hardware-facing constants.** `CORE/vhdl/globals.vhd` tells the framework what your core IS. Walk every section:
+**S83 - globals.vhd: the hardware-facing constants.** `CORE/vhdl/globals.vhd` tells the framework what your core IS (the [[globals.vhd]] page walks every constant in depth, comparing the C64, Amiga and Game Boy values). Walk every section:
 
 - `CORE_CLK_SPEED` - the exact achieved core clock in Hz (S55; C64MEGA65 CORE/vhdl/globals.vhd:47-50). Fed to main.vhd as `clk_main_speed_i`.
 - `VGA_DX` / `VGA_DY` - the core's output resolution as seen AFTER the scandoubler, i.e. the resolution `video_ce_ovl_o` corresponds to; this sizes the OSM video RAM and the analog timing (C64: 720x540, globals.vhd:69-70; Amiga port: 720x576). Rule of thumb for MiSTer cores: twice the native machine resolution per axis (HDMI is auto-scaled to 720p regardless).
@@ -3512,7 +3512,7 @@ The *expected* deltas between the four files - anything beyond this list is drif
 
 ## 3.I M2M framework integration reference
 
-This chapter is the compact reference of every surface where your code meets the M2M V2.0.1 framework. Each section gives the signals, the protocol, and a verified example to copy from. The two files you own are `CORE/vhdl/main.vhd` (core clock domain, wraps the MiSTer core) and `CORE/vhdl/mega65.vhd` (multi-domain integration layer); `CORE/vhdl/globals.vhd` and `CORE/vhdl/config.vhd` carry the static configuration the framework and the Shell firmware read.
+This chapter is the compact reference of every surface where your code meets the M2M V2.0.1 framework. Each section gives the signals, the protocol, and a verified example to copy from. The two files you own are `CORE/vhdl/main.vhd` (core clock domain, wraps the MiSTer core) and `CORE/vhdl/mega65.vhd` (multi-domain integration layer); `CORE/vhdl/globals.vhd` (walked constant by constant on the [[globals.vhd]] page) and `CORE/vhdl/config.vhd` carry the static configuration the framework and the Shell firmware read.
 
 ### 3.I.1 The QNICE device bus (core side)
 
