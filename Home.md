@@ -50,11 +50,12 @@ mechanism. That's where the following articles come in: each
 one goes further on a specific topic, so we recommend reading
 them alongside the guide.
 
-## config.vhd
+## Configure the Core: config.vhd and globals.vhd
 
 * Learn all about how to build the [[On‐Screen‐Menu (OSM)]]
 * Support your users with [[Welcome and Help Screens]]
 * Fine-tune your core's behavior using [[config.vhd Switches and Settings]]
+* Declare your core's hardware facts — clocks, video, memory, devices — in [[globals.vhd]]
 
 ## Reference Guide
 

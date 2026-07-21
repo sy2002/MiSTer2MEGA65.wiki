@@ -1481,10 +1481,10 @@ falls on*:
    between them so its average lands on it. Which side is "native"
    depends on the machine:
 
-                     slower ◀─ HDMI rate ─▶ faster
+                           slower  │   faster       (│ = the fixed HDMI rate)
    C64      (vs 50 Hz):  49.999 Hz │ 50.124 Hz   (native is ABOVE)
-   Amiga    (vs 50 Hz):    native  │  twin        (native is BELOW)
-   Game Boy (vs 60 Hz):    native  │  twin        (native is BELOW)
+   Amiga    (vs 50 Hz):    native  │    twin     (native is BELOW)
+   Game Boy (vs 60 Hz):    native  │    twin     (native is BELOW)
 ```
 
 - **Commodore 64.** Its native PAL rate, 50.124 Hz, is *above* 50. So it builds a near-native "orig"
@@ -1604,14 +1604,16 @@ work without a logic analyzer.
 
 - **The exact porting steps** — [[The Ultimate MiSTer2MEGA65 Porting Guide]] turns the checklist above
   into concrete edits, file by file, with the MiSTer-to-M2M pattern catalog.
-- **Clocks, clock enables, and building the flicker-free dual clock** — [[Clocking and Clock Domain
-  Crossing]] is the companion to this article; flicker-free lives at the intersection of the two.
+- **Clocks, clock enables, and building the flicker-free dual clock** —
+  [[Clocking and Clock Domain Crossing]] is the companion to this article; flicker-free lives at
+  the intersection of the two.
 - **The on-screen menu and its state register** — [[On‐Screen‐Menu (OSM)]] covers the overlay's rendering
   and the `C_MENU_*` menu-bit contract this article leaned on.
 - **The switches you set in config.vhd** — [[config.vhd Switches and Settings]] is the exhaustive reference
   for `ASCAL_USAGE`, the menu structure, and the video-related general settings.
-- **The memory the scaler runs on** — [[HyperRAM for Beginners]] and [[HyperRAM FIFO and Caching
-  Strategies]] explain the RAM the HDMI frame buffer (and flicker-free) depends on.
+- **The memory the scaler runs on** — [[HyperRAM for Beginners]] and
+  [[HyperRAM FIFO and Caching Strategies]] explain the RAM the HDMI frame buffer (and flicker-free)
+  depends on.
 - **The firmware that drives the HDMI filters** — [[QNICE and the Shell ROM (m2m-rom.asm)]] covers the
   QNICE side of the eight-option filter menu.
 - **The MiSTer side you are reproducing** — [[MiSTer Quick Reference Guide]] describes what a MiSTer core

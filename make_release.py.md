@@ -28,16 +28,16 @@ The script does this:
 2. Optionally imports `CORE/release_hooks.py`.
 3. Checks the version name you passed on the command line.
 4. Checks that the version in `CORE/vhdl/config.vhd` matches, if configured.
-5. For alpha releases, checks `doc/inofficial.md` and verifies the listed git
-   commit.
+5. For alpha and beta releases, checks `doc/inofficial.md` and verifies the
+   listed git commit.
 6. Selects the requested board revisions.
 7. Finds the already-built Vivado bitstreams.
 8. Creates a release folder.
 9. Copies each `.bit` file into the release folder.
 10. Converts each `.bit` into a `.cor` file using `coretool` or `bit2core`.
 11. Generates the M2M Shell config file using `M2M/tools/make_config.sh`.
-12. Copies release notes such as `VERSIONS.md` and, for alpha releases,
-    `inofficial.md`.
+12. Copies release notes such as `VERSIONS.md` and, for alpha and beta
+    releases, `inofficial.md`.
 13. Runs optional core-specific post-packaging hooks.
 14. Prints a concise summary.
 
@@ -72,7 +72,7 @@ for every core:
 | R6 bitstream | `CORE/CORE-R6.runs/impl_1/mega65_r6.bit` |
 | MEGA65 machine name for `.cor` conversion | `mega65r3`, `mega65r4`, `mega65r5`, `mega65r6` |
 | Release notes | `VERSIONS.md` |
-| Alpha release table | `doc/inofficial.md` |
+| Alpha/beta release table | `doc/inofficial.md` |
 
 This is why `CORE/release.toml` can stay small. A core maintainer should not
 need to describe where Vivado puts the R6 bitstream if the framework already
@@ -151,7 +151,13 @@ For a mature core, `VERSIONS.md` is normally required. For a very early core,
 you may configure it as optional in `CORE/release.toml`, but that should be a
 temporary state.
 
-### 4.3 For alpha releases: update `doc/inofficial.md`
+### 4.3 For alpha and beta releases: update `doc/inofficial.md`
+
+M2M has two work-in-progress (WIP) prerelease conventions, both packaged as
+unofficial public test builds and both tracked in `doc/inofficial.md`. As usual,
+an **alpha** is an earlier, rougher build and a **beta** is a later release
+candidate that is closer to the final version — but the release tool treats the
+two identically.
 
 Alpha versions use this naming scheme:
 
@@ -160,19 +166,29 @@ WIP-V<n>-A<m>
 WIP-V<n>-A<m>X<k>
 ```
 
+Beta versions use the same scheme with a `B` instead of the `A`:
+
+```text
+WIP-V<n>-B<m>
+WIP-V<n>-B<m>X<k>
+```
+
 Examples:
 
 ```text
 WIP-V6-A18
-WIP-V1-A3
 WIP-V6-A13X1
+WIP-V6-B1
+WIP-V6-B2X1
 ```
 
-For these versions, the script normally checks that `doc/inofficial.md`
-contains a row for the alpha and that the commit listed in that row exists in
-the local git repository.
+For both kinds, the script normally checks that `doc/inofficial.md` contains a
+row for that exact version and that the commit listed in that row exists in the
+local git repository. The same `[alpha]` policy in `CORE/release.toml`
+(section 9.8) governs alpha and beta alike.
 
-This is a useful guard: alpha packages should be traceable to an exact commit.
+This is a useful guard: every unofficial package should be traceable to an exact
+commit.
 
 ### 4.4 Build the Vivado bitstreams
 
@@ -264,6 +280,7 @@ Without `--ignore`, the script accepts these version forms:
 | Major release | `V<n>` | `V6` |
 | Minor release | `V<n>.<m>` | `V6.1` |
 | Alpha release | `WIP-V<n>-A<m>[X<k>]` | `WIP-V6-A18`, `WIP-V6-A13X1` |
+| Beta release | `WIP-V<n>-B<m>[X<k>]` | `WIP-V6-B1`, `WIP-V6-B2X1` |
 
 If you pass `--ignore`, the grammar check is skipped. This is useful for local
 test packages:
@@ -307,7 +324,7 @@ R3 R4 R5 R6
 | Option | Meaning |
 | ------ | ------- |
 | `--force` | Allow writing into an existing non-empty release folder. |
-| `--ignore` | Accept an ad-hoc version name and skip alpha-row checks. |
+| `--ignore` | Accept an ad-hoc version name and skip alpha/beta-row checks. |
 | `--verbatim` | Print every step and external command output. |
 
 Without `--verbatim`, the script keeps the console quiet and prints a final
@@ -368,7 +385,7 @@ whenever the menu layout changes.
 The script also copies:
 
 * `VERSIONS.md`, depending on policy,
-* `doc/inofficial.md` for alpha releases, depending on policy,
+* `doc/inofficial.md` for alpha and beta releases, depending on policy,
 * any extra files created by `CORE/release_hooks.py`.
 
 ---
@@ -438,7 +455,7 @@ are otherwise manually updated.
 
 Update `VERSIONS.md`.
 
-For an alpha release, add or update the row in `doc/inofficial.md`.
+For an alpha or beta release, add or update the row in `doc/inofficial.md`.
 
 ### Step 3 - Build every target board
 
@@ -752,10 +769,13 @@ Use `required` for mature cores.
 inofficial_md = "required"
 ```
 
-This controls alpha release handling for `doc/inofficial.md`.
+This controls the `doc/inofficial.md` handling for **both** work-in-progress
+prerelease kinds — alpha *and* beta. There is deliberately no separate `[beta]`
+section; this single `[alpha]` policy applies to every `WIP-V<n>-A<m>` and
+`WIP-V<n>-B<m>` version.
 
-For `required`, an alpha release such as `WIP-V1-A3` must have a row in
-`doc/inofficial.md`, and the commit hash in that row must resolve in git.
+For `required`, a prerelease such as `WIP-V1-A3` or `WIP-V1-B1` must have a row
+in `doc/inofficial.md`, and the commit hash in that row must resolve in git.
 
 For `optional`, missing rows become warnings. For `skip`, the check and copy
 are disabled.
@@ -907,7 +927,7 @@ The hook context contains:
 | `ctx.repo` | Repository root path. |
 | `ctx.out` | Release output folder. |
 | `ctx.version` | Command-line version. |
-| `ctx.kind` | `major`, `minor`, `alpha`, or `ignored`. |
+| `ctx.kind` | `major`, `minor`, `alpha`, `beta`, or `ignored`. |
 | `ctx.targets` | Selected board revisions. |
 | `ctx.config` | Parsed `ReleaseConfig`. |
 | `ctx.force` | Whether `--force` was passed. |
@@ -1203,7 +1223,7 @@ CORE/release.toml
 CORE/release_hooks.py       only if really needed
 CORE/vhdl/config.vhd        CORE_VERSION and CFG_FILE convention
 VERSIONS.md
-doc/inofficial.md           for alpha releases
+doc/inofficial.md           for alpha and beta releases
 ```
 
 You should normally **not** touch:
