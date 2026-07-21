@@ -1,8 +1,10 @@
 # Packaging releases with `make_release.py`
 
 This guide explains how to use the generic MiSTer2MEGA65 (M2M)
-`make_release.py` script to package a core release, and how to adapt the script
-to your own core without forking its release logic.
+`make_release.py` script to package a core release, and how to configure it for
+your own core without forking its release logic. The canonical engine lives at
+the root of the upstream M2M framework repository. A current framework template
+also includes a stock `CORE/release.toml` for the demo core.
 
 The important idea is this:
 
@@ -62,6 +64,7 @@ for every core:
 
 | Purpose | Path or convention |
 | ------- | ------------------ |
+| Shared release engine | `make_release.py` |
 | Core-specific release config | `CORE/release.toml` |
 | Optional core-specific Python hooks | `CORE/release_hooks.py` |
 | Core configuration VHDL | `CORE/vhdl/config.vhd` |
@@ -96,8 +99,14 @@ The release tool has three layers:
   └────────────────────┘          └────────────────────┘
 ```
 
-Most cores should only edit `CORE/release.toml`. Keep `CORE/release_hooks.py`
-empty unless your core genuinely needs an extra check or extra artifact.
+Most cores should only edit `CORE/release.toml`. Do not add
+`CORE/release_hooks.py` unless your core genuinely needs an extra check or extra
+artifact.
+
+The framework's default TOML is immediately usable with the stock M2M demo. It
+uses a regex to read `V1.0` from the demo's existing `CORENAME`. A real core
+should replace the demo identity and normally switch to the `CORE_VERSION`
+convention described in section 4.1.
 
 The design goal is simple: **do not maintain a per-core fork of
 `make_release.py`**. If two cores change the Python script independently, the
@@ -192,15 +201,19 @@ commit.
 
 ### 4.4 Build the Vivado bitstreams
 
-Open the Vivado project for each board revision you want to ship and generate
-the bitstream:
+Open the Vivado project for each board revision you want to ship and run
+Synthesis, Implementation, and Generate Bitstream:
 
-```bash
-./CORE/run_vivado_r3.sh
-./CORE/run_vivado_r4.sh
-./CORE/run_vivado_r5.sh
-./CORE/run_vivado_r6.sh
+```text
+CORE/CORE-R3.xpr
+CORE/CORE-R4.xpr
+CORE/CORE-R5.xpr
+CORE/CORE-R6.xpr
 ```
+
+Some downstream cores provide `CORE/run_vivado_r*.sh` convenience scripts, but
+they are not part of the standard M2M template. Use them only when they exist in
+your core repository.
 
 The script expects the generated files here:
 
@@ -527,7 +540,7 @@ Then follow the broader release process:
 * announce the release to the community.
 
 That broader process is covered by
-[[XYZ. How to release your core to the MEGA65 community]].
+[[How to release your core to the MEGA65 community]].
 
 ---
 
@@ -947,21 +960,24 @@ has failed.
 
 ---
 
-## 12. Adapting the release tool to a new core
+## 12. Configuring the release tool for a new core
 
 For a new core, do this.
 
-### Step 1 - Copy the generic script
+### Step 1 - Use the canonical framework script
 
-Use the current generic `make_release.py` from an existing M2M core that already
-uses `CORE/release.toml`, for example C64MEGA65 or AExp.
+A current M2M template already has `make_release.py` at the repository root. If
+your core started from an older framework version, copy the canonical script
+from the root of the current upstream MiSTer2MEGA65 repository. Do not use one
+of the downstream cores as the source of truth.
 
 Do not edit the script unless you are improving the shared release engine for
 all cores.
 
-### Step 2 - Create `CORE/release.toml`
+### Step 2 - Customize `CORE/release.toml`
 
-Start from this minimal template:
+Edit the default file supplied by the framework. If your older core does not
+have one yet, start from this minimal template:
 
 ```toml
 [core]
@@ -1004,9 +1020,11 @@ constant CORE_VERSION : string := "V1";
 
 Derive `CFG_FILE` and `CORENAME` from it.
 
-### Step 4 - Create `CORE/release_hooks.py`
+### Step 4 - Add `CORE/release_hooks.py` only if needed
 
-Start empty:
+The hooks file is optional. Do not create it merely to satisfy the release
+engine. If the core genuinely needs validation or artifacts that TOML cannot
+express, start with:
 
 ```python
 def validate(ctx):
