@@ -59,6 +59,7 @@ them alongside the guide.
 
 ## Reference Guide
 
+* [[Audio Pipeline]]
 * [[Clocking and Clock Domain Crossing]]
 * [[Devices]]
 * [[HyperRAM for Beginners]]
