@@ -363,7 +363,7 @@ Here is the whole audio pipeline on one page. Read it top to bottom.
    • R3: 1-bit PDM into an RC         the SAME TMDS serializers as the picture
      filter on the jack               (see the Video Pipeline article, §5.4)
    ▼                                  ▼
-   headphones / amplifier            the TV or monitor speakers
+   headphones / amplifier             the TV or monitor speakers
 ```
 
 One structural fact is worth pausing on, because it is the biggest difference from the
@@ -525,7 +525,7 @@ filter remembers the last **three** inputs and the last **three** outputs — it
 
 ```
    out[n] = cx · ( in[n] + cx0·in[n-1] + cx1·in[n-2] + cx2·in[n-3] )   ← 4 feedforward (INPUT) taps
-          −       ( cy0·out[n-1] + cy1·out[n-2] + cy2·out[n-3] )       ← 3 feedback (OUTPUT) taps
+          −      ( cy0·out[n-1] + cy1·out[n-2] + cy2·out[n-3] )        ← 3 feedback (OUTPUT) taps
 ```
 
 Do not worry about the exact algebra — the *shape* is the point. The **feedforward** side
