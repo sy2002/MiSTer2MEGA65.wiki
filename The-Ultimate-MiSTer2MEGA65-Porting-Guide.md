@@ -94,8 +94,8 @@ into (1.4). Parts II and III then turn this model into concrete porting steps.
 
 ## 1.1 What a MiSTer core is made of - the anatomy every porter must know
 
-**New to MiSTer?** Read the companion wiki page [[MiSTer Quick Reference Guide]] first
-- a standalone, MiSTer-side primer for the
+**New to MiSTer?** Read the companion wiki page [[MiSTer Quick Reference Guide]] first.
+It is a standalone, MiSTer-side primer for the
 concepts this part assumes (the OSD and `CONF_STR`, the `emu` module, the HPS services,
 and the video/audio/memory model), written for a developer who may never have owned a
 MiSTer. This part then maps each of those concepts onto its M2M replacement.
