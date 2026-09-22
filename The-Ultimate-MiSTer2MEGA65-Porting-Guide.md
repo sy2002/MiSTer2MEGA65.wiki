@@ -1118,7 +1118,7 @@ Phase 1 ends with a proof, not with a pile of files: the UNMODIFIED M2M template
 **S16 - Create your port repo from the M2M template (NOT a fork).**
 Go to [https://github.com/sy2002/MiSTer2MEGA65](https://github.com/sy2002/MiSTer2MEGA65) and press the green "Use this template" button (MiSTer2MEGA65.wiki/2.-First-Steps.md:65). Name the repo after your port (convention: `<Machine>MEGA65`, e.g. `C64MEGA65`).
 
-**Why not a fork:** a fork is for contributing back; a template instantiation gives you an independent repo with its own issues/releases, which is what a core port is. You still want framework updates - that is what the `upstream` remote in S17 is for. (Working offline/locally? `git clone https://github.com/sy2002/MiSTer2MEGA65.git <MyPort> && cd <MyPort> && rm -rf .git && git init` is the local equivalent; you lose nothing because the template history is not yours anyway.)
+**Why not a fork:** a fork is for contributing back; a template instantiation gives you an independent repo with its own issues/releases, which is what a core port is. You still want framework updates - that is what the `upstream` remote in S17 is for. (Working offline/locally? `git clone https://github.com/sy2002/MiSTer2MEGA65.git <MyPort> && cd <MyPort> && rm -rf .git && git init` is the local equivalent; this also starts a new, independent Git history.)
 
 **TRAP:** This guide and the Amiga port target M2M V2.0.1. The template on GitHub moves; check `VERSIONS.md` in your fresh clone and note the version in your port docs. Where this guide says "V2.0.1 does X", verify against your actual checkout if you started from a newer template.
 
@@ -1132,6 +1132,7 @@ git remote add upstream https://github.com/sy2002/MiSTer2MEGA65.git
 ```
 
 (Commands per MiSTer2MEGA65.wiki/2.-First-Steps.md:84-85.) The recursive submodule init pulls in QNICE (`M2M/QNICE`), the 16-bit SoC that runs the M2M firmware ("Shell"). The `upstream` remote lets you later `git fetch upstream` and merge framework releases into your port.
+Follow [[Updating M2M in an existing core]] for the first merge, later updates, and handling local framework changes.
 
 Expected outcome: `M2M/QNICE/` is populated (not an empty directory). An empty `M2M/QNICE` is the classic symptom of a missing `--recursive`.
 

@@ -67,6 +67,7 @@ them alongside the guide.
 * [[MiSTer Quick Reference Guide]]
 * [[QNICE and the Shell ROM (m2m-rom.asm)]]
 * [[Shell memory layout]]
+* [[Updating M2M in an existing core]]
 * [[Video Pipeline]]
 
 ## Release packaging
