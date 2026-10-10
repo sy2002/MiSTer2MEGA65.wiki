@@ -304,10 +304,12 @@ the framework touches it. These three are the specimens dissected throughout the
   active picture is roughly 320×200 of "real" content inside a border; after the core trims
   and the framework doubles, the analog canvas is 720×540.
 
-- **Amiga 500 (`AExp`).** The OCS chipset emits ~15.625 kHz RGB at ~50 Hz PAL. Low-res modes
-  are progressive; hi-res modes are **interlaced**, and the core reports the current field so
-  the pipeline can weave them. Its native pixel rate is ~7.09 MHz (low-res) or ~14.19 MHz
-  (any frame containing a hi-res line).
+- **Amiga 500 (`AExp`).** The OCS chipset emits ~15.625 kHz RGB at ~50 Hz PAL. Most screens
+  are progressive; **interlaced** ("laced") screens exist in low-res and hi-res alike, and the
+  core reports the current field so the pipeline can weave them. Its native pixel rate is
+  ~7.09 MHz (low-res) or ~14.19 MHz (any frame containing a hi-res line), on a 28.375 MHz video
+  clock: hi-res gets only two clocks per pixel, which the scandoubler cannot take as it comes
+  (§4.1).
 
 - **Game Boy Color (`gbc4mega65`).** This one has *no analog video signal at all.* The Game
   Boy's picture processor drives a 160×144 liquid-crystal panel with per-pixel strobes and a
@@ -383,7 +385,9 @@ where porters spend their effort:
    owns its pixel-domain clock and hands it back to the framework, which does *not* generate
    it for you. (Split clock ownership is a load-bearing M2M invariant; see
    [[Clocking and Clock Domain Crossing]] §1.3. In practice most cores make `video_clk` equal
-   to their main clock and pace pixels with `video_ce_o`.)
+   to their main clock and pace pixels with `video_ce_o`.) For the analog Standard VGA mode
+   the video clock must be at least four times your fastest `video_ce_o` rate; §4.1 explains
+   why.
 
 2. **You must supply two clock enables, not one.** `video_ce_o` and `video_ce_ovl_o` are
    both required, and the difference between them is subtle enough to have its own section
@@ -842,12 +846,27 @@ so the horizontal frequency doubles from ~15 kHz to ~31 kHz, and the monitor loc
 ```
 
 The scandoubler is an imported MiSTer module (`scandoubler.v`), wrapped by `video_mixer.sv`,
-which M2M drives from the analog pipeline. Three things about how M2M uses it are worth knowing:
+which M2M drives from the analog pipeline. Four things about how M2M uses it are worth knowing:
 
 - **The two clock enables come home here.** The scandoubler takes your native `video_ce` as its
   input pixel rate and internally produces a doubled output rate. This is the concrete reason
   §2.5 asked you for a *doubled* `video_ce_ovl` — the doubled output is what the analog overlay
   and the DAC sample. (There is a genuine subtlety about *which* doubled enable to use; §4.4.)
+
+- **It needs four video clocks per input pixel.** The scandoubler measures the period of your
+  `video_ce` and regenerates its own enables from it. Even with hq2x switched off, its line
+  buffer is MiSTer's Hq2x, which spends four clock enables on every input pixel, so `video_clk`
+  must be at least four times the `video_ce` rate. MiSTer's `video_mixer.sv` says so in its
+  port list: `CLK_VIDEO, // should be multiple by (ce_pix*4)`. Below that the scandoubler drops
+  pixels without any warning: at two clocks per pixel it keeps every second pixel and shows it
+  twice, so the analog Standard VGA picture loses every second pixel column, while HDMI (ascal
+  samples `video_ce` directly) and the 15 kHz modes (no scandoubler) look perfect. MiSTer meets
+  the rule with a fast video clock (Minimig runs its video at 113.5 MHz). A core that cannot
+  has three ways out: a faster `video_clk`, its own scandoubler with the framework's switched
+  off (`zxuno4mega65` does that), or a plain line doubler that writes one pixel per input
+  enable and reads one per output enable, so two clocks per pixel are enough. The Amiga port,
+  whose hi-res pixels get only two clocks, carries such a line doubler as its framework change
+  `line-doubler`.
 
 - **The fancy features are switched off.** MiSTer's scandoubler can do "hq2x" smoothing and
   gamma correction; M2M disables both — the gamma stage synthesizes to nothing and the

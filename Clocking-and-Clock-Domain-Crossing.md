@@ -328,7 +328,9 @@ two-clock port is a promise you must keep, not a guarantee the core already did.
 (100 MHz) domain. Cross from your core clock into it with an asynchronous FIFO (`avm_fifo`),
 usually behind a read cache (`avm_cache`) — the same building blocks the C64's REU uses. Video
 is easier: most cores keep `video_clk == main_clk`, but the framework treats video as its own
-domain so that a core with a genuinely different video clock still works.
+domain so that a core with a genuinely different video clock still works. One constraint on
+that clock comes from the analog scandoubler: it needs at least four `video_clk` cycles per
+pixel of `video_ce_o` ([[Video Pipeline]] §4.1).
 
 ## 2.6 A correct crossing still needs a constraint
 
